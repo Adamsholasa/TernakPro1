@@ -7,6 +7,48 @@
   'use strict';
 
   var csrfToken = '';
+  var SESSION_USER_KEY = 'ternakpos_ui_user';
+
+  function getCachedUser() {
+    try {
+      var raw = global.sessionStorage.getItem(SESSION_USER_KEY);
+      if (!raw) return null;
+      var parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object' || !parsed.id || !parsed.peran || !parsed.nama_lengkap) {
+        return null;
+      }
+      return {
+        id: parsed.id,
+        username: String(parsed.username || ''),
+        nama_lengkap: String(parsed.nama_lengkap),
+        peran: String(parsed.peran),
+      };
+    } catch (_e) {
+      return null;
+    }
+  }
+
+  function setCachedUser(user) {
+    if (!user || !user.id || !user.peran || !user.nama_lengkap) return;
+    try {
+      global.sessionStorage.setItem(SESSION_USER_KEY, JSON.stringify({
+        id: user.id,
+        username: String(user.username || ''),
+        nama_lengkap: String(user.nama_lengkap),
+        peran: String(user.peran),
+      }));
+    } catch (_e) {
+      // Abaikan bila storage tidak tersedia
+    }
+  }
+
+  function clearCachedUser() {
+    try {
+      global.sessionStorage.removeItem(SESSION_USER_KEY);
+    } catch (_e) {
+      // Abaikan bila storage tidak tersedia
+    }
+  }
 
   /**
    * Mendeteksi prefix folder proyek agar berjalan mulus di XAMPP, Laragon,
@@ -59,6 +101,7 @@
   }
 
   function arahkanKeLogin(alasan) {
+    clearCachedUser();
     if (apakahHalamanLogin()) {
       return;
     }
@@ -165,7 +208,19 @@
   }
 
   function me(opts) {
-    return request('/auth.php?action=me', Object.assign({ method: 'GET' }, opts || {}));
+    return request('/auth.php?action=me', Object.assign({ method: 'GET' }, opts || {}))
+      .then(function (payload) {
+        if (payload && payload.data) {
+          setCachedUser(payload.data);
+        }
+        return payload;
+      })
+      .catch(function (err) {
+        if (err && err.httpStatus === 401) {
+          clearCachedUser();
+        }
+        throw err;
+      });
   }
 
   function login(username, password) {
@@ -173,10 +228,16 @@
       method: 'POST',
       body: { username: username, password: password },
       skipAuthRedirect: true,
+    }).then(function (payload) {
+      if (payload && payload.data) {
+        setCachedUser(payload.data);
+      }
+      return payload;
     });
   }
 
   function logout() {
+    clearCachedUser();
     return request('/auth.php?action=logout', {
       method: 'POST',
       skipAuthRedirect: true,
@@ -252,6 +313,9 @@
     me: me,
     login: login,
     logout: logout,
+    getCachedUser: getCachedUser,
+    setCachedUser: setCachedUser,
+    clearCachedUser: clearCachedUser,
     setCsrfToken: setCsrfToken,
     getCsrfToken: getCsrfToken,
     escapeHtml: escapeHtml,

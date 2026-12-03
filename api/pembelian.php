@@ -18,6 +18,8 @@ require_once __DIR__ . '/../helpers/nomor.php';
 
 pasang_error_handler();
 
+const METODE_PEMBAYARAN_PEMBELIAN_VALID = ['tunai', 'transfer'];
+
 $metode = wajib_metode(['GET', 'POST']);
 $pdo    = get_db();
 
@@ -40,10 +42,11 @@ simpan_pembelian($pdo, $body, $aktor['id']);
  */
 function ambil_daftar_pembelian(PDO $pdo): void
 {
-    $q          = bersihkan_teks($_GET['q'] ?? '');
-    $pemasokId  = isset($_GET['pemasok_id']) && $_GET['pemasok_id'] !== '' ? (int) $_GET['pemasok_id'] : null;
-    $tglMulai   = bersihkan_teks($_GET['tanggal_mulai'] ?? '');
-    $tglSelesai = bersihkan_teks($_GET['tanggal_selesai'] ?? '');
+    $q                = bersihkan_teks($_GET['q'] ?? '');
+    $pemasokId        = isset($_GET['pemasok_id']) && $_GET['pemasok_id'] !== '' ? (int) $_GET['pemasok_id'] : null;
+    $metodePembayaran = strtolower(bersihkan_teks($_GET['metode_pembayaran'] ?? ''));
+    $tglMulai         = bersihkan_teks($_GET['tanggal_mulai'] ?? '');
+    $tglSelesai       = bersihkan_teks($_GET['tanggal_selesai'] ?? '');
 
     $where  = [];
     $params = [];
@@ -59,6 +62,11 @@ function ambil_daftar_pembelian(PDO $pdo): void
     if ($pemasokId !== null && $pemasokId > 0) {
         $where[]               = 'pb.pemasok_id = :pemasok_id';
         $params[':pemasok_id'] = $pemasokId;
+    }
+
+    if ($metodePembayaran !== '' && in_array($metodePembayaran, METODE_PEMBAYARAN_PEMBELIAN_VALID, true)) {
+        $where[]                      = 'pb.metode_pembayaran = :metode_pembayaran';
+        $params[':metode_pembayaran'] = $metodePembayaran;
     }
 
     if ($tglMulai !== '' && validasi_tanggal($tglMulai, 'Tanggal mulai') === null) {
@@ -83,6 +91,7 @@ function ambil_daftar_pembelian(PDO $pdo): void
             p.kontak AS kontak_pemasok,
             pb.total_ekor,
             pb.total_harga,
+            pb.metode_pembayaran,
             pb.catatan,
             u.nama_lengkap AS nama_petugas,
             pb.created_at
@@ -102,8 +111,9 @@ function ambil_daftar_pembelian(PDO $pdo): void
     foreach ($rows as &$row) {
         $row['id']          = (int) $row['id'];
         $row['pemasok_id']  = (int) $row['pemasok_id'];
-        $row['total_ekor']  = (int) $row['total_ekor'];
-        $row['total_harga'] = (float) $row['total_harga'];
+        $row['total_ekor']        = (int) $row['total_ekor'];
+        $row['total_harga']       = (float) $row['total_harga'];
+        $row['metode_pembayaran'] = (string) ($row['metode_pembayaran'] ?? 'tunai');
         $totalEkor  += $row['total_ekor'];
         $totalNilai += $row['total_harga'];
     }
@@ -144,10 +154,11 @@ function ambil_detail_pembelian(PDO $pdo, int $id): void
         json_error('Nota pembelian tidak ditemukan.', 404);
     }
 
-    $header['id']          = (int) $header['id'];
-    $header['pemasok_id']  = (int) $header['pemasok_id'];
-    $header['total_ekor']  = (int) $header['total_ekor'];
-    $header['total_harga'] = (float) $header['total_harga'];
+    $header['id']                = (int) $header['id'];
+    $header['pemasok_id']        = (int) $header['pemasok_id'];
+    $header['total_ekor']        = (int) $header['total_ekor'];
+    $header['total_harga']       = (float) $header['total_harga'];
+    $header['metode_pembayaran'] = (string) ($header['metode_pembayaran'] ?? 'tunai');
 
     $stmtDetail = $pdo->prepare("
         SELECT
@@ -165,8 +176,10 @@ function ambil_detail_pembelian(PDO $pdo, int $id): void
             pd.subtotal,
             pd.kandang_tujuan_id,
             k.kode_kandang,
-            k.nama_kandang
+            k.nama_kandang,
+            l.untuk_kurban
         FROM pembelian_detail pd
+        JOIN lembu l ON l.id = pd.lembu_id
         JOIN ras_lembu r ON r.id = pd.ras_id
         JOIN kandang k ON k.id = pd.kandang_tujuan_id
         WHERE pd.pembelian_id = :id
@@ -184,6 +197,7 @@ function ambil_detail_pembelian(PDO $pdo, int $id): void
         $it['harga_satuan']      = (float) $it['harga_satuan'];
         $it['subtotal']          = (float) $it['subtotal'];
         $it['kandang_tujuan_id'] = (int) $it['kandang_tujuan_id'];
+        $it['untuk_kurban']      = (int) ($it['untuk_kurban'] ?? 0);
     }
     unset($it);
 
@@ -212,15 +226,18 @@ function simpan_pembelian(PDO $pdo, array $body, int $petugasId): void
 {
     $tanggalPembelian = bersihkan_teks($body['tanggal_pembelian'] ?? date('Y-m-d'));
     $pemasokId        = $body['pemasok_id'] ?? null;
+    $metodePembayaran = strtolower(bersihkan_teks($body['metode_pembayaran'] ?? 'tunai'));
     $catatan          = bersihkan_teks($body['catatan'] ?? '');
     $itemsRaw         = $body['items'] ?? null;
 
     $errors = validasi_wajib([
         'tanggal_pembelian' => $tanggalPembelian,
         'pemasok_id'        => $pemasokId,
+        'metode_pembayaran' => $metodePembayaran,
     ], [
         'tanggal_pembelian' => 'Tanggal pembelian',
         'pemasok_id'        => 'Pemasok',
+        'metode_pembayaran' => 'Metode pembayaran',
     ]);
 
     if (!isset($errors['tanggal_pembelian']) && ($err = validasi_tanggal($tanggalPembelian, 'Tanggal pembelian'))) {
@@ -228,6 +245,9 @@ function simpan_pembelian(PDO $pdo, array $body, int $petugasId): void
     }
     if (!isset($errors['pemasok_id']) && ($err = validasi_angka($pemasokId, 'Pemasok', 1, null, true))) {
         $errors['pemasok_id'] = $err;
+    }
+    if (!isset($errors['metode_pembayaran']) && ($err = validasi_enum($metodePembayaran, METODE_PEMBAYARAN_PEMBELIAN_VALID, 'Metode pembayaran'))) {
+        $errors['metode_pembayaran'] = $err;
     }
     if ($catatan !== '' && ($err = validasi_panjang($catatan, 1, 1000, 'Catatan'))) {
         $errors['catatan'] = $err;
@@ -259,6 +279,7 @@ function simpan_pembelian(PDO $pdo, array $body, int $petugasId): void
         $metodeHarga  = bersihkan_teks($item['metode_harga'] ?? 'per_ekor');
         $hargaSatuan  = $item['harga_satuan'] ?? null;
         $kandangId    = $item['kandang_tujuan_id'] ?? null;
+        $untukKurban  = !empty($item['untuk_kurban']) && (string) $item['untuk_kurban'] !== '0' ? 1 : 0;
 
         $errBaris = validasi_wajib([
             'ear_tag'           => $earTag,
@@ -336,6 +357,7 @@ function simpan_pembelian(PDO $pdo, array $body, int $petugasId): void
             'harga_satuan'      => number_format($hargaFloat, 2, '.', ''),
             'subtotal'          => number_format($subtotal, 2, '.', ''),
             'kandang_tujuan_id' => $kIdInt,
+            'untuk_kurban'      => $untukKurban,
         ];
     }
 
@@ -388,8 +410,8 @@ function simpan_pembelian(PDO $pdo, array $body, int $petugasId): void
         $noNota = buat_nomor_otomatis($pdo, 'PB', $tanggalPembelian);
 
         $stmtHeader = $pdo->prepare('
-            INSERT INTO pembelian (no_nota, tanggal_pembelian, pemasok_id, total_ekor, total_harga, catatan, petugas_id)
-            VALUES (:no_nota, :tanggal_pembelian, :pemasok_id, :total_ekor, :total_harga, :catatan, :petugas_id)
+            INSERT INTO pembelian (no_nota, tanggal_pembelian, pemasok_id, total_ekor, total_harga, metode_pembayaran, catatan, petugas_id)
+            VALUES (:no_nota, :tanggal_pembelian, :pemasok_id, :total_ekor, :total_harga, :metode_pembayaran, :catatan, :petugas_id)
         ');
         $stmtHeader->execute([
             ':no_nota'           => $noNota,
@@ -397,6 +419,7 @@ function simpan_pembelian(PDO $pdo, array $body, int $petugasId): void
             ':pemasok_id'        => (int) $pemasokId,
             ':total_ekor'        => count($itemsSiap),
             ':total_harga'       => number_format($totalHarga, 2, '.', ''),
+            ':metode_pembayaran' => $metodePembayaran,
             ':catatan'           => $catatan !== '' ? $catatan : null,
             ':petugas_id'        => $petugasId,
         ]);
@@ -405,10 +428,10 @@ function simpan_pembelian(PDO $pdo, array $body, int $petugasId): void
         $stmtLembu = $pdo->prepare("
             INSERT INTO lembu (
                 ear_tag, ras_id, jenis_kelamin, umur_bulan, bobot_awal_kg, bobot_terkini_kg,
-                kandang_id, harga_beli, pemasok_id, pembelian_id, tanggal_masuk, status, catatan
+                kandang_id, harga_beli, pemasok_id, pembelian_id, tanggal_masuk, status, untuk_kurban, catatan
             ) VALUES (
                 :ear_tag, :ras_id, :jenis_kelamin, :umur_bulan, :bobot_awal, :bobot_terkini,
-                :kandang_id, :harga_beli, :pemasok_id, :pembelian_id, :tanggal_masuk, 'tersedia', :catatan
+                :kandang_id, :harga_beli, :pemasok_id, :pembelian_id, :tanggal_masuk, 'tersedia', :untuk_kurban, :catatan
             )
         ");
         $stmtDetail = $pdo->prepare('
@@ -449,6 +472,7 @@ function simpan_pembelian(PDO $pdo, array $body, int $petugasId): void
                 ':pemasok_id'    => (int) $pemasokId,
                 ':pembelian_id'  => $pembelianId,
                 ':tanggal_masuk' => $tanggalPembelian,
+                ':untuk_kurban'  => $it['untuk_kurban'],
                 ':catatan'       => "Masuk dari pembelian {$noNota}",
             ]);
             $lembuId = (int) $pdo->lastInsertId();
@@ -486,10 +510,11 @@ function simpan_pembelian(PDO $pdo, array $body, int $petugasId): void
 
         $pdo->commit();
         json_success("Pembelian {$noNota} berhasil disimpan. Stok bertambah " . count($itemsSiap) . ' ekor.', [
-            'id'          => $pembelianId,
-            'no_nota'     => $noNota,
-            'total_ekor'  => count($itemsSiap),
-            'total_harga' => round($totalHarga, 2),
+            'id'                => $pembelianId,
+            'no_nota'           => $noNota,
+            'total_ekor'        => count($itemsSiap),
+            'total_harga'       => round($totalHarga, 2),
+            'metode_pembayaran' => $metodePembayaran,
         ], 201);
     } catch (DomainException $e) {
         if ($pdo->inTransaction()) {

@@ -378,20 +378,22 @@
     }
 
     function renderGaleriUnggulan(items) {
-      var grid = document.getElementById('dash-cattle-gallery');
-      if (!grid) return;
+      var wrap = document.getElementById('dash-cattle-gallery');
+      if (!wrap) return;
       if (!items || !items.length) {
-        grid.innerHTML = '<p class="td-meta">Belum ada sapi berstatus Tersedia di kandang saat ini.</p>';
+        wrap.classList.remove('is-animated');
+        wrap.innerHTML = '<div class="empty-state" style="padding: var(--space-6);"><p class="td-meta">Belum ada sapi berstatus Tersedia di kandang saat ini.</p></div>';
         return;
       }
 
-      grid.innerHTML = items.map(function (it) {
+      function buatKartuHtml(it, isClone) {
         var foto = API.getFotoRas(it.kode_ras, it.nama_ras);
         var jk = it.jenis_kelamin === 'jantan' ? 'Jantan' : 'Betina';
+        var tabAttr = isClone ? ' tabindex="-1"' : '';
         return (
-          '<article class="cattle-card">' +
+          '<a class="cattle-card cattle-marquee-card" href="stok.html?detail=' + encodeURIComponent(it.id) + '"' + tabAttr + '>' +
             '<div class="cattle-card-media">' +
-              '<img class="cattle-card-img" src="' + esc(foto) + '" alt="' + esc(it.nama_ras + ' ' + it.ear_tag) + '" loading="lazy">' +
+              '<img class="cattle-card-img" src="' + esc(foto) + '" alt="' + esc(it.nama_ras + ' ' + it.ear_tag) + '">' +
               '<div class="cattle-card-badges">' +
                 '<span class="badge badge-tersedia">Siap Jual</span>' +
                 '<span class="cattle-ear-chip">' + esc(it.ear_tag) + '</span>' +
@@ -400,14 +402,45 @@
             '<div class="cattle-card-body">' +
               '<h4 class="cattle-card-title">' + esc(it.nama_ras) + '</h4>' +
               '<div class="cattle-card-meta">' + esc(jk) + ' · ' + esc(it.umur_bulan) + ' bln · ' + esc(it.nama_kandang) + '</div>' +
+              (Number(it.untuk_kurban) === 1 ? '<div class="cattle-card-tags"><span class="badge badge-kurban">Tersedia untuk Kurban</span></div>' : '') +
               '<div class="cattle-card-metrics">' +
                 '<span class="cattle-metric-bobot">' + esc(API.formatAngka(it.bobot_terkini_kg)) + ' kg</span>' +
                 '<span class="cattle-metric-harga">' + esc(API.formatRupiah(it.estimasi_nilai_pasar)) + '</span>' +
               '</div>' +
             '</div>' +
-          '</article>'
+          '</a>'
         );
+      }
+
+      if (items.length === 1) {
+        wrap.classList.remove('is-animated');
+        wrap.innerHTML =
+          '<div class="cattle-marquee-static">' +
+            buatKartuHtml(items[0], false) +
+          '</div>';
+        return;
+      }
+
+      // Pastikan satu set grup cukup lebar untuk layar desktop agar loop mulus tanpa celah kosong
+      var baseItems = items.slice();
+      while (baseItems.length < 5) {
+        baseItems = baseItems.concat(items);
+      }
+
+      var durasiDetik = Math.max(20, Math.round(baseItems.length * 5.5));
+      var groupUtama = baseItems.map(function (it, idx) {
+        return buatKartuHtml(it, idx >= items.length);
       }).join('');
+      var groupDuplikat = baseItems.map(function (it) {
+        return buatKartuHtml(it, true);
+      }).join('');
+
+      wrap.classList.add('is-animated');
+      wrap.innerHTML =
+        '<div class="cattle-marquee-track" style="--marquee-duration: ' + durasiDetik + 's;">' +
+          '<div class="cattle-marquee-group">' + groupUtama + '</div>' +
+          '<div class="cattle-marquee-group" aria-hidden="true">' + groupDuplikat + '</div>' +
+        '</div>';
     }
 
     async function muatDashboard() {

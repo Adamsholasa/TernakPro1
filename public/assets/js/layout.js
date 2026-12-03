@@ -11,6 +11,56 @@
     admin_kasir: 'Admin / Kasir',
   };
 
+  var SIDEBAR_SCROLL_KEY = 'ternakpos_sidebar_scroll';
+  var sidebarPagehideBound = false;
+
+  function bacaScrollSidebar() {
+    try {
+      var raw = global.sessionStorage.getItem(SIDEBAR_SCROLL_KEY);
+      if (raw === null || raw === '') return null;
+      var val = Number(raw);
+      return Number.isFinite(val) && val >= 0 ? val : null;
+    } catch (_e) {
+      return null;
+    }
+  }
+
+  function simpanScrollSidebar() {
+    var nav = document.querySelector('#app-sidebar .sidebar-nav');
+    if (!nav) return;
+    try {
+      global.sessionStorage.setItem(SIDEBAR_SCROLL_KEY, String(Math.round(nav.scrollTop)));
+    } catch (_e) {
+      // Abaikan bila sessionStorage tidak tersedia
+    }
+  }
+
+  function hapusScrollSidebar() {
+    try {
+      global.sessionStorage.removeItem(SIDEBAR_SCROLL_KEY);
+    } catch (_e) {
+      // Abaikan
+    }
+  }
+
+  function pulihkanScrollSidebar() {
+    var nav = document.querySelector('#app-sidebar .sidebar-nav');
+    if (!nav) return;
+    var saved = bacaScrollSidebar();
+    if (saved !== null) {
+      nav.scrollTop = saved;
+    }
+    var activeLink = nav.querySelector('.nav-link.is-active');
+    if (activeLink) {
+      var navRect = nav.getBoundingClientRect();
+      var itemRect = activeLink.getBoundingClientRect();
+      if (navRect.height > 0 && (itemRect.top < navRect.top || itemRect.bottom > navRect.bottom)) {
+        activeLink.scrollIntoView({ block: 'nearest' });
+        simpanScrollSidebar();
+      }
+    }
+  }
+
   // Seluruh ikon dari koleksi Phosphor (ph:*) melalui better-icons
   var ICONS = {
     dashboard: '<svg width="20" height="20" viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor" d="M104 40H56a16 16 0 0 0-16 16v48a16 16 0 0 0 16 16h48a16 16 0 0 0 16-16V56a16 16 0 0 0-16-16m0 64H56V56h48zm96-64h-48a16 16 0 0 0-16 16v48a16 16 0 0 0 16 16h48a16 16 0 0 0 16-16V56a16 16 0 0 0-16-16m0 64h-48V56h48zm-96 32H56a16 16 0 0 0-16 16v48a16 16 0 0 0 16 16h48a16 16 0 0 0 16-16v-48a16 16 0 0 0-16-16m0 64H56v-48h48zm96-64h-48a16 16 0 0 0-16 16v48a16 16 0 0 0 16 16h48a16 16 0 0 0 16-16v-48a16 16 0 0 0-16-16m0 64h-48v-48h48z"/></svg>',
@@ -298,138 +348,130 @@
     sinkronAtributMode();
   }
 
-  /**
-   * Menginisialisasi layout aplikasi pada halaman terautentikasi.
-   */
-  async function init(options) {
-    var opts = options || {};
-    var activeMenu = opts.activeMenu || 'dashboard';
-    var pageTitle = opts.pageTitle || 'Dashboard';
-    var allowedRoles = Array.isArray(opts.allowedRoles) ? opts.allowedRoles : null;
+  function renderShellMarkup(shell, user, activeMenu, pageTitle, allowedRoles, kontenAwal) {
     var esc = global.TernakAPI.escapeHtml;
-
-    var shell = document.getElementById('app-shell');
-    var pageContentNode = document.getElementById('page-content');
-    var kontenAwal = pageContentNode ? pageContentNode.innerHTML : '';
-
-    if (shell) {
-      shell.innerHTML =
-        '<div class="page-loading" role="status" aria-live="polite" style="grid-column: 1 / -1;">' +
-          '<span class="btn-spinner" aria-hidden="true"></span>' +
-          '<p>Memeriksa sesi masuk...</p>' +
-        '</div>';
-    }
-
-    var res;
-    try {
-      res = await global.TernakAPI.me();
-    } catch (_err) {
-      return null;
-    }
-
-    var user = res.data;
+    var resolvedTitle = typeof pageTitle === 'function' ? pageTitle(user) : (pageTitle || 'Dashboard');
     var labelPeran = LABEL_PERAN[user.peran] || user.peran;
     var inisial = buatInisial(user.nama_lengkap);
     var logoSrc = global.TernakAPI.PUBLIC_BASE + '/assets/img/logo-harahap.jpg';
 
-    if (shell) {
-      shell.innerHTML =
-        '<a class="skip-link" href="#main-content">Lewati ke konten utama</a>' +
-        '<div class="sidebar-backdrop" id="sidebar-backdrop"></div>' +
-        '<aside class="sidebar" id="app-sidebar" aria-label="Navigasi utama">' +
-          '<div class="sidebar-header">' +
-            '<div class="brand-lockup">' +
-              '<span class="brand-logo-frame">' +
-                '<img class="brand-logo-img" src="' + esc(logoSrc) + '" alt="Logo Peternakan Lembu Harahap Simataniari" width="42" height="42">' +
-              '</span>' +
-              '<div>' +
-                '<div class="brand-name">Harahap Simataniari</div>' +
-                '<div class="brand-sub">Peternakan Lembu</div>' +
-              '</div>' +
+    shell.innerHTML =
+      '<a class="skip-link" href="#main-content">Lewati ke konten utama</a>' +
+      '<div class="sidebar-backdrop" id="sidebar-backdrop"></div>' +
+      '<aside class="sidebar" id="app-sidebar" aria-label="Navigasi utama">' +
+        '<div class="sidebar-header">' +
+          '<div class="brand-lockup">' +
+            '<span class="brand-logo-frame">' +
+              '<img class="brand-logo-img" src="' + esc(logoSrc) + '" alt="Logo Peternakan Lembu Harahap Simataniari" width="42" height="42">' +
+            '</span>' +
+            '<div>' +
+              '<div class="brand-name">Harahap Simataniari</div>' +
+              '<div class="brand-sub">Peternakan Lembu</div>' +
             '</div>' +
-            '<button type="button" class="sidebar-close-btn" id="sidebar-close-btn" aria-label="Tutup menu navigasi">' +
-              ICONS.close +
+          '</div>' +
+          '<button type="button" class="sidebar-close-btn" id="sidebar-close-btn" aria-label="Tutup menu navigasi">' +
+            ICONS.close +
+          '</button>' +
+        '</div>' +
+        '<nav class="sidebar-nav" aria-label="Menu aplikasi">' +
+          renderNavHtml(user, activeMenu) +
+        '</nav>' +
+        '<div class="sidebar-promo">' +
+          '<img src="' + esc(global.TernakAPI.PUBLIC_BASE) + '/assets/img/ras/limousin.jpg" alt="Ternak Sapi Potong" class="sidebar-promo-img">' +
+          '<div class="sidebar-promo-caption">' +
+            '<strong>Kelola Lebih Mudah</strong>' +
+            '<span>Stok &amp; transaksi terpantau</span>' +
+          '</div>' +
+        '</div>' +
+        '<div class="sidebar-footer">' +
+          '<div class="user-summary">' +
+            '<span class="user-avatar" aria-hidden="true">' + esc(inisial) + '</span>' +
+            '<div class="user-meta">' +
+              '<span class="user-name">' + esc(user.nama_lengkap) + '</span>' +
+              '<span class="user-role">' + esc(labelPeran) + '</span>' +
+            '</div>' +
+          '</div>' +
+          '<button type="button" class="btn-logout" id="btn-logout">' +
+            ICONS.logout +
+            '<span>Keluar</span>' +
+          '</button>' +
+        '</div>' +
+      '</aside>' +
+      '<div class="app-workspace" id="app-workspace">' +
+        '<header class="topbar">' +
+          '<div class="topbar-left">' +
+            '<button type="button" class="menu-toggle-btn" id="menu-toggle-btn" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="app-sidebar">' +
+              ICONS.menu +
+              '<span class="menu-toggle-label">Menu</span>' +
             '</button>' +
+            '<h1 class="page-title">' + esc(resolvedTitle) + '</h1>' +
           '</div>' +
-          '<nav class="sidebar-nav" aria-label="Menu aplikasi">' +
-            renderNavHtml(user, activeMenu) +
-          '</nav>' +
-          '<div class="sidebar-promo">' +
-            '<img src="' + esc(global.TernakAPI.PUBLIC_BASE) + '/assets/img/ras/limousin.jpg" alt="Ternak Sapi Potong" class="sidebar-promo-img" loading="lazy">' +
-            '<div class="sidebar-promo-caption">' +
-              '<strong>Kelola Lebih Mudah</strong>' +
-              '<span>Stok &amp; transaksi terpantau</span>' +
+          '<div class="topbar-search">' +
+            '<label class="sr-only" for="topbar-quick-search">Lompat cepat ke halaman</label>' +
+            '<span class="topbar-search-icon" aria-hidden="true">' + ICONS.search + '</span>' +
+            '<input type="search" id="topbar-quick-search" class="topbar-search-input" placeholder="Buka menu atau modul..." autocomplete="off" aria-expanded="false" aria-controls="topbar-search-results">' +
+            '<span class="topbar-shortcut" aria-hidden="true">Ctrl + K</span>' +
+            '<div id="topbar-search-results" class="topbar-search-results" hidden></div>' +
+          '</div>' +
+          '<div class="topbar-right">' +
+            '<div class="topbar-user">' +
+              '<span class="topbar-user-avatar" aria-hidden="true">' + esc(inisial) + '</span>' +
+              '<span class="topbar-user-name">' + esc(user.nama_lengkap) + '</span>' +
+              '<span class="role-chip">' + esc(labelPeran) + '</span>' +
             '</div>' +
           '</div>' +
-          '<div class="sidebar-footer">' +
-            '<div class="user-summary">' +
-              '<span class="user-avatar" aria-hidden="true">' + esc(inisial) + '</span>' +
-              '<div class="user-meta">' +
-                '<span class="user-name">' + esc(user.nama_lengkap) + '</span>' +
-                '<span class="user-role">' + esc(labelPeran) + '</span>' +
-              '</div>' +
-            '</div>' +
-            '<button type="button" class="btn-logout" id="btn-logout">' +
-              ICONS.logout +
-              '<span>Keluar</span>' +
-            '</button>' +
+        '</header>' +
+        '<main class="main-content" id="main-content" tabindex="-1"></main>' +
+      '</div>';
+
+    var mainEl = document.getElementById('main-content');
+    if (allowedRoles && allowedRoles.indexOf(user.peran) === -1) {
+      mainEl.innerHTML =
+        '<section class="card">' +
+          '<div class="card-body empty-state">' +
+            '<h2>Akses tidak tersedia</h2>' +
+            '<p>Peran akun Anda (' + esc(labelPeran) + ') tidak memiliki izin membuka halaman ini.</p>' +
+            '<a class="btn btn-primary" href="dashboard.html">Kembali ke Dashboard</a>' +
           '</div>' +
-        '</aside>' +
-        '<div class="app-workspace" id="app-workspace">' +
-          '<header class="topbar">' +
-            '<div class="topbar-left">' +
-              '<button type="button" class="menu-toggle-btn" id="menu-toggle-btn" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="app-sidebar">' +
-                ICONS.menu +
-                '<span class="menu-toggle-label">Menu</span>' +
-              '</button>' +
-              '<h1 class="page-title">' + esc(pageTitle) + '</h1>' +
-            '</div>' +
-            '<div class="topbar-search">' +
-              '<label class="sr-only" for="topbar-quick-search">Lompat cepat ke halaman</label>' +
-              '<span class="topbar-search-icon" aria-hidden="true">' + ICONS.search + '</span>' +
-              '<input type="search" id="topbar-quick-search" class="topbar-search-input" placeholder="Buka menu atau modul..." autocomplete="off" aria-expanded="false" aria-controls="topbar-search-results">' +
-              '<span class="topbar-shortcut" aria-hidden="true">Ctrl + K</span>' +
-              '<div id="topbar-search-results" class="topbar-search-results" hidden></div>' +
-            '</div>' +
-            '<div class="topbar-right">' +
-              '<div class="topbar-user">' +
-                '<span class="topbar-user-avatar" aria-hidden="true">' + esc(inisial) + '</span>' +
-                '<span class="topbar-user-name">' + esc(user.nama_lengkap) + '</span>' +
-                '<span class="role-chip">' + esc(labelPeran) + '</span>' +
-              '</div>' +
-            '</div>' +
-          '</header>' +
-          '<main class="main-content" id="main-content" tabindex="-1"></main>' +
-        '</div>';
+        '</section>';
+    } else {
+      mainEl.innerHTML = kontenAwal;
+    }
 
-      var mainEl = document.getElementById('main-content');
-      if (allowedRoles && allowedRoles.indexOf(user.peran) === -1) {
-        mainEl.innerHTML =
-          '<section class="card">' +
-            '<div class="card-body empty-state">' +
-              '<h2>Akses tidak tersedia</h2>' +
-              '<p>Peran akun Anda (' + esc(labelPeran) + ') tidak memiliki izin membuka halaman ini.</p>' +
-              '<a class="btn btn-primary" href="dashboard.html">Kembali ke Dashboard</a>' +
-            '</div>' +
-          '</section>';
-      } else {
-        mainEl.innerHTML = kontenAwal;
-      }
+    pulihkanScrollSidebar();
+  }
 
-      pasangKontrolDrawer(
-        document.getElementById('app-sidebar'),
-        document.getElementById('sidebar-backdrop'),
-        document.getElementById('menu-toggle-btn'),
-        document.getElementById('sidebar-close-btn'),
-        document.getElementById('app-workspace')
-      );
+  function ikatInteraksiShell(user) {
+    var sidebarNav = document.querySelector('#app-sidebar .sidebar-nav');
+    if (sidebarNav) {
+      sidebarNav.addEventListener('scroll', simpanScrollSidebar, { passive: true });
+      sidebarNav.addEventListener('click', function (event) {
+        if (event.target.closest('a.nav-link')) {
+          simpanScrollSidebar();
+        }
+      });
+    }
+    if (!sidebarPagehideBound) {
+      sidebarPagehideBound = true;
+      global.addEventListener('pagehide', simpanScrollSidebar);
+    }
 
-      pasangQuickSearch(user);
+    pasangKontrolDrawer(
+      document.getElementById('app-sidebar'),
+      document.getElementById('sidebar-backdrop'),
+      document.getElementById('menu-toggle-btn'),
+      document.getElementById('sidebar-close-btn'),
+      document.getElementById('app-workspace')
+    );
 
-      var btnLogout = document.getElementById('btn-logout');
+    pasangQuickSearch(user);
+
+    var btnLogout = document.getElementById('btn-logout');
+    if (btnLogout) {
       btnLogout.addEventListener('click', async function () {
         btnLogout.disabled = true;
         btnLogout.textContent = 'Keluar...';
+        hapusScrollSidebar();
         try {
           await global.TernakAPI.logout();
         } catch (_logoutErr) {
@@ -437,6 +479,74 @@
         }
         global.location.replace(global.TernakAPI.PUBLIC_BASE + '/login.html?alasan=keluar');
       });
+    }
+  }
+
+  /**
+   * Menginisialisasi layout aplikasi pada halaman terautentikasi.
+   * Merender shell secara instan dari cache UI sessionStorage saat berpindah halaman
+   * sambil tetap memverifikasi sesi resmi & CSRF token ke server.
+   */
+  async function init(options) {
+    var opts = options || {};
+    var activeMenu = opts.activeMenu || 'dashboard';
+    var pageTitle = opts.pageTitle || 'Dashboard';
+    var allowedRoles = Array.isArray(opts.allowedRoles) ? opts.allowedRoles : null;
+
+    var shell = document.getElementById('app-shell');
+    var pageContentNode = document.getElementById('page-content');
+    var kontenAwal = pageContentNode ? pageContentNode.innerHTML : '';
+
+    var cachedUser = typeof global.TernakAPI.getCachedUser === 'function'
+      ? global.TernakAPI.getCachedUser()
+      : null;
+    var sudahRenderOptimis = false;
+    var loadingTimer = null;
+
+    if (shell) {
+      if (cachedUser) {
+        renderShellMarkup(shell, cachedUser, activeMenu, pageTitle, allowedRoles, kontenAwal);
+        sudahRenderOptimis = true;
+      } else {
+        shell.innerHTML = '';
+        loadingTimer = global.setTimeout(function () {
+          if (!sudahRenderOptimis) {
+            shell.innerHTML =
+              '<div class="page-loading" role="status" aria-live="polite" style="grid-column: 1 / -1;">' +
+                '<span class="btn-spinner" aria-hidden="true"></span>' +
+                '<p>Memeriksa sesi masuk...</p>' +
+              '</div>';
+          }
+        }, 180);
+      }
+    }
+
+    var res;
+    try {
+      res = await global.TernakAPI.me();
+    } catch (_err) {
+      if (loadingTimer) {
+        global.clearTimeout(loadingTimer);
+      }
+      return null;
+    }
+
+    if (loadingTimer) {
+      global.clearTimeout(loadingTimer);
+    }
+
+    var user = res.data;
+    var perluRenderUlang = !sudahRenderOptimis
+      || !cachedUser
+      || String(cachedUser.id) !== String(user.id)
+      || cachedUser.peran !== user.peran
+      || cachedUser.nama_lengkap !== user.nama_lengkap;
+
+    if (shell) {
+      if (perluRenderUlang) {
+        renderShellMarkup(shell, user, activeMenu, pageTitle, allowedRoles, kontenAwal);
+      }
+      ikatInteraksiShell(user);
     }
 
     return user;

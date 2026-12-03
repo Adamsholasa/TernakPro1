@@ -46,7 +46,7 @@
           '<tr>' +
             '<td class="text-center">' + (idx + 1) + '</td>' +
             '<td style="font-family: ui-monospace, Consolas, monospace; font-weight: 600;">' + esc(it.ear_tag) + '</td>' +
-            '<td>' + esc(it.nama_ras) + ' (' + esc(jk) + ', ' + esc(it.umur_bulan) + ' bln)</td>' +
+            '<td>' + esc(it.nama_ras) + ' (' + esc(jk) + ', ' + esc(it.umur_bulan) + ' bln)' + (Number(it.untuk_kurban) === 1 ? ' [Kurban]' : '') + '</td>' +
             '<td class="text-right">' + esc(API.formatAngka(it.bobot_beli_kg)) + ' kg</td>' +
             '<td class="text-right">' + esc(metode) + '</td>' +
             '<td>' + esc(it.nama_kandang) + '</td>' +
@@ -77,6 +77,7 @@
           '</div>' +
           '<div class="doc-meta-col">' +
             '<p><strong>Tanggal Pembelian:</strong> ' + esc(pb.tanggal_pembelian) + '</p>' +
+            '<p><strong>Metode Pembayaran:</strong> ' + esc(pb.metode_pembayaran === 'transfer' ? 'Transfer Bank' : 'Tunai') + '</p>' +
             '<p><strong>Total Ternak:</strong> ' + esc(pb.total_ekor) + ' ekor</p>' +
             '<p><strong>Petugas Penerima:</strong> ' + esc(pb.nama_petugas) + '</p>' +
           '</div>' +

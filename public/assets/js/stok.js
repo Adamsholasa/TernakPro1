@@ -37,13 +37,11 @@
   }
 
   document.addEventListener('DOMContentLoaded', async function () {
-    var awalUser = await global.TernakAPI.me().catch(function () { return null; });
-    if (!awalUser || !awalUser.data) return;
-
-    var judulHalaman = awalUser.data.peran === 'pemilik' ? 'Monitoring Stok Ternak' : 'Data Ternak';
     var user = await global.TernakLayout.init({
       activeMenu: 'stok',
-      pageTitle: judulHalaman,
+      pageTitle: function (u) {
+        return u.peran === 'pemilik' ? 'Monitoring Stok Ternak' : 'Katalog & Stok Ternak';
+      },
       allowedRoles: ['admin_kasir', 'pemilik'],
     });
     if (!user) return;
@@ -56,6 +54,7 @@
     var kpiTotal = document.getElementById('kpi-total-kandang');
     var kpiRincian = document.getElementById('kpi-rincian-status');
     var kpiTersedia = document.getElementById('kpi-tersedia');
+    var kpiTersediaNote = document.getElementById('kpi-tersedia-note');
     var kpiPerolehan = document.getElementById('kpi-nilai-perolehan');
     var kpiPasar = document.getElementById('kpi-nilai-pasar');
 
@@ -63,6 +62,7 @@
     var filterRas = document.getElementById('filter-ras');
     var filterKandang = document.getElementById('filter-kandang');
     var filterStatus = document.getElementById('filter-status');
+    var filterKurban = document.getElementById('filter-kurban');
     var btnTambahStokAwal = document.getElementById('btn-tambah-stok-awal');
 
     var tbody = document.getElementById('stok-tbody');
@@ -120,6 +120,12 @@
       var cls = CLASS_STATUS[status] || 'badge-netral';
       var lbl = LABEL_STATUS[status] || status;
       return '<span class="badge ' + cls + '">' + esc(lbl) + '</span>';
+    }
+
+    function badgeKurbanHtml(item) {
+      if (Number(item.untuk_kurban) !== 1) return '';
+      var lbl = item.status === 'tersedia' ? 'Tersedia untuk Kurban' : 'Untuk Kurban';
+      return '<span class="badge badge-kurban">' + esc(lbl) + '</span>';
     }
 
     function setErrorAlert(boxEl, textEl, pesan) {
@@ -181,6 +187,12 @@
         r.booking + ' Booking, ' +
         r.sakit_karantina + ' Karantina';
       kpiTersedia.textContent = API.formatAngka(r.tersedia) + ' Ekor';
+      if (kpiTersediaNote) {
+        var jmlKurban = Number(r.kurban_tersedia || 0);
+        kpiTersediaNote.textContent = jmlKurban > 0
+          ? jmlKurban + ' ekor tersedia untuk kurban'
+          : 'Siap dijual atau dibooking';
+      }
       kpiPerolehan.textContent = API.formatRupiah(r.nilai_perolehan_kandang);
       kpiPasar.textContent = API.formatRupiah(r.estimasi_pasar_kandang);
     }
@@ -203,16 +215,18 @@
 
         return (
           '<article class="cattle-card">' +
-            '<div class="cattle-card-media">' +
+            '<button type="button" class="cattle-card-media cattle-card-media-btn" data-action="detail" data-id="' + item.id + '" aria-label="Lihat detail ' + esc(item.nama_ras + ' ' + item.ear_tag) + '">' +
               '<img class="cattle-card-img" src="' + esc(foto) + '" alt="' + esc(item.nama_ras + ' ' + item.ear_tag) + '" loading="lazy">' +
               '<div class="cattle-card-badges">' +
                 badgeStatusHtml(item.status) +
                 '<span class="cattle-ear-chip">' + esc(item.ear_tag) + '</span>' +
               '</div>' +
-            '</div>' +
+              '<span class="cattle-card-media-hint" aria-hidden="true">' + UI.ICONS.eye + '<span>Lihat Detail</span></span>' +
+            '</button>' +
             '<div class="cattle-card-body">' +
               '<h3 class="cattle-card-title">' + esc(item.nama_ras) + '</h3>' +
               '<div class="cattle-card-meta">' + esc(kelaminLabel) + ' &middot; ' + esc(item.umur_bulan) + ' bln &middot; ' + esc(item.nama_kandang) + '</div>' +
+              (Number(item.untuk_kurban) === 1 ? '<div class="cattle-card-tags">' + badgeKurbanHtml(item) + '</div>' : '') +
               '<div class="cattle-card-metrics">' +
                 '<span class="cattle-metric-bobot">' + esc(API.formatAngka(item.bobot_terkini_kg)) + ' kg</span>' +
                 '<span class="cattle-metric-harga">' + esc(API.formatRupiah(item.estimasi_nilai_pasar)) + '</span>' +
@@ -265,6 +279,12 @@
                 UI.ICONS.medical + '<span>' + labelKesehatan + '</span>' +
               '</button>';
           }
+
+          var labelKurbanBtn = Number(item.untuk_kurban) === 1 ? 'Hapus Kurban' : 'Tandai Kurban';
+          aksiButtons +=
+            '<button type="button" class="btn btn-ghost btn-sm" data-action="kurban" data-id="' + item.id + '">' +
+              UI.ICONS.tag + '<span>' + labelKurbanBtn + '</span>' +
+            '</button>';
         }
 
         return (
@@ -289,7 +309,7 @@
               '<span class="cell-primary">' + esc(API.formatRupiah(item.harga_beli)) + '</span>' +
               '<span class="cell-sub">Pasar: ' + esc(API.formatRupiah(item.estimasi_nilai_pasar)) + '</span>' +
             '</td>' +
-            '<td data-label="Status">' + badgeStatusHtml(item.status) + '</td>' +
+            '<td data-label="Status"><div class="status-badge-stack">' + badgeStatusHtml(item.status) + badgeKurbanHtml(item) + '</div></td>' +
             '<td class="td-actions" data-label="Aksi"><div class="table-actions">' + aksiButtons + '</div></td>' +
           '</tr>'
         );
@@ -303,6 +323,7 @@
       if (filterRas.value) params.set('ras_id', filterRas.value);
       if (filterKandang.value) params.set('kandang_id', filterKandang.value);
       if (filterStatus.value) params.set('status', filterStatus.value);
+      if (filterKurban && filterKurban.value !== '') params.set('untuk_kurban', filterKurban.value);
 
       try {
         var res = await API.request('/lembu.php?' + params.toString());
@@ -348,6 +369,7 @@
             if (l.status === 'tersedia' || l.status === 'sakit_karantina') {
               htmlBar += '<button type="button" class="btn btn-ghost btn-sm" data-action="status" data-id="' + l.id + '">' + UI.ICONS.medical + '<span>' + (l.status === 'tersedia' ? 'Karantina' : 'Pulihkan') + '</span></button>';
             }
+            htmlBar += '<button type="button" class="btn btn-ghost btn-sm" data-action="kurban" data-id="' + l.id + '">' + UI.ICONS.tag + '<span>' + (Number(l.untuk_kurban) === 1 ? 'Hapus Tanda Kurban' : 'Tandai untuk Kurban') + '</span></button>';
             detailActionBar.innerHTML = htmlBar;
           } else {
             detailActionBar.innerHTML = '';
@@ -358,6 +380,7 @@
           ['Ear Tag', l.ear_tag],
           ['Jenis & Ras', l.nama_ras + ' (' + l.kode_ras + ')'],
           ['Status Saat Ini', LABEL_STATUS[l.status] || l.status],
+          ['Ketersediaan Kurban', Number(l.untuk_kurban) === 1 ? (l.status === 'tersedia' ? 'Ya (Tersedia untuk Kurban)' : 'Ya (Untuk Kurban)') : 'Reguler (Bukan Kurban)'],
           ['Kelamin & Umur', (l.jenis_kelamin === 'jantan' ? 'Jantan' : 'Betina') + ', ' + l.umur_bulan + ' bulan'],
           ['Kandang Saat Ini', l.nama_kandang + ' (' + l.kode_kandang + ')'],
           ['Tanggal Masuk', l.tanggal_masuk],
@@ -484,6 +507,7 @@
               kandang_id: document.getElementById('sa-kandang').value,
               pemasok_id: document.getElementById('sa-pemasok').value,
               tanggal_masuk: document.getElementById('sa-tanggal').value,
+              untuk_kurban: document.getElementById('sa-kurban').checked ? 1 : 0,
               catatan: document.getElementById('sa-catatan').value.trim(),
             },
           });
@@ -659,6 +683,25 @@
         document.getElementById('status-keterangan').value = '';
         UI.openDialog(statusDialog, btn);
         document.getElementById('status-keterangan').focus();
+      } else if (btn.dataset.action === 'kurban') {
+        var nilaiBaru = Number(item.untuk_kurban) === 1 ? 0 : 1;
+        btn.disabled = true;
+        API.request('/lembu.php', {
+          method: 'POST',
+          body: {
+            action: 'ubah_kurban',
+            id: item.id,
+            untuk_kurban: nilaiBaru,
+          },
+        })
+          .then(function (res) {
+            API.showToast(res.message, 'success');
+            return muatData();
+          })
+          .catch(function (err) {
+            API.showToast(err.message || 'Gagal memperbarui status kurban.', 'error');
+            btn.disabled = false;
+          });
       }
     }
 
@@ -684,8 +727,21 @@
     filterRas.addEventListener('change', muatData);
     filterKandang.addEventListener('change', muatData);
     filterStatus.addEventListener('change', muatData);
+    if (filterKurban) {
+      filterKurban.addEventListener('change', muatData);
+    }
 
     await muatMasterReferensi();
     await muatData();
+
+    // Buka otomatis kartu detail jika datang dari klik slider Dashboard (?detail=<id>)
+    var urlParams = new URLSearchParams(global.location.search);
+    var detailIdParam = Number(urlParams.get('detail'));
+    if (detailIdParam > 0) {
+      bukaDetail(detailIdParam, null);
+      if (global.history && typeof global.history.replaceState === 'function') {
+        global.history.replaceState(null, '', global.location.pathname);
+      }
+    }
   });
 })(window);

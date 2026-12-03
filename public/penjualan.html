@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Penjualan &amp; Booking | TernakPro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap">
+  <link rel="stylesheet" href="assets/css/tokens.css">
+  <link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+  <div id="app-shell" class="app-shell">
+    <div id="page-content">
+      <section class="kpi-strip" aria-label="Ringkasan penjualan dan booking">
+        <div class="kpi-card">
+          <span class="kpi-label">Booking Aktif (DP)</span>
+          <span class="kpi-value" id="pj-kpi-booking">-</span>
+          <span class="kpi-note" id="pj-kpi-piutang">Sisa tagihan: -</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Lunas (Siap Ambil)</span>
+          <span class="kpi-value" id="pj-kpi-siap-ambil">-</span>
+          <span class="kpi-note">Menunggu terbit Surat Jalan</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Selesai Diambil</span>
+          <span class="kpi-value" id="pj-kpi-selesai">-</span>
+          <span class="kpi-note">Ternak telah diserahkan</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Total Uang Masuk</span>
+          <span class="kpi-value" id="pj-kpi-uang-masuk">-</span>
+          <span class="kpi-note">DP &amp; pelunasan transaksi aktif</span>
+        </div>
+      </section>
+
+      <div class="page-toolbar">
+        <div class="toolbar-filters">
+          <div class="filter-field filter-search">
+            <label class="form-label" for="filter-q">Cari Faktur / SJ / Pelanggan</label>
+            <div class="search-input-wrap">
+              <span id="icon-search-slot" aria-hidden="true"></span>
+              <input type="search" id="filter-q" class="form-control" placeholder="No. faktur PJ, SJ, atau nama pelanggan...">
+            </div>
+          </div>
+          <div class="filter-field">
+            <label class="form-label" for="filter-status">Status Transaksi</label>
+            <select id="filter-status" class="form-control">
+              <option value="">Semua Status</option>
+              <option value="booking">Booking (DP)</option>
+              <option value="lunas_menunggu_ambil">Lunas (Siap Ambil)</option>
+              <option value="selesai">Selesai Diambil</option>
+              <option value="dibatalkan">Dibatalkan</option>
+            </select>
+          </div>
+          <div class="filter-field">
+            <label class="form-label" for="filter-skema">Skema Pembayaran</label>
+            <select id="filter-skema" class="form-control">
+              <option value="">Semua Skema</option>
+              <option value="langsung_lunas">Langsung Lunas</option>
+              <option value="dp_booking">DP / Booking</option>
+            </select>
+          </div>
+          <div class="filter-field">
+            <label class="form-label" for="filter-mulai">Dari Tanggal</label>
+            <input type="date" id="filter-mulai" class="form-control">
+          </div>
+          <div class="filter-field">
+            <label class="form-label" for="filter-selesai">Sampai Tanggal</label>
+            <input type="date" id="filter-selesai" class="form-control">
+          </div>
+        </div>
+        <button type="button" id="btn-tambah-penjualan" class="btn btn-primary">
+          <span id="icon-plus-slot" aria-hidden="true"></span>
+          <span>Input Penjualan / Booking</span>
+        </button>
+      </div>
+
+      <section class="card" aria-labelledby="pj-table-heading">
+        <div class="summary-strip">
+          <strong id="pj-table-heading">Daftar Transaksi Penjualan &amp; Booking</strong>
+          <span id="pj-summary-info">Memuat data...</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table data-table-responsive">
+            <thead>
+              <tr>
+                <th>No. Faktur &amp; SJ</th>
+                <th>Tanggal</th>
+                <th>Pelanggan</th>
+                <th>Ekor</th>
+                <th>Nilai &amp; Pembayaran</th>
+                <th>Status</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="pj-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Dialog 1: Input Penjualan / Booking Baru -->
+      <dialog id="pj-form-dialog" class="tp-dialog tp-dialog-lg" aria-labelledby="pj-form-title">
+        <div class="tp-dialog-shell">
+          <div class="tp-dialog-header">
+            <h2 id="pj-form-title" class="tp-dialog-title">Input Penjualan / Booking Ternak</h2>
+            <button type="button" class="tp-dialog-close" data-dialog-close aria-label="Tutup form penjualan"></button>
+          </div>
+          <form id="pj-form" novalidate>
+            <div class="tp-dialog-body form-stack">
+              <div id="pj-form-alert" class="alert alert-error" role="alert" hidden>
+                <span id="pj-form-alert-text"></span>
+              </div>
+
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label class="form-label" for="pj-tanggal">Tanggal Transaksi</label>
+                  <input type="date" id="pj-tanggal" class="form-control" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="pj-pelanggan">Pelanggan / Pembeli</label>
+                  <select id="pj-pelanggan" class="form-control" required></select>
+                </div>
+              </div>
+
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label class="form-label" for="pj-skema">Skema Pembayaran</label>
+                  <select id="pj-skema" class="form-control" required>
+                    <option value="langsung_lunas">Langsung Lunas</option>
+                    <option value="dp_booking">DP / Booking (Titip Kandang)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="pj-metode">Metode Pembayaran</label>
+                  <select id="pj-metode" class="form-control" required>
+                    <option value="tunai">Tunai</option>
+                    <option value="transfer">Transfer Bank</option>
+                  </select>
+                </div>
+              </div>
+
+              <div id="pj-langsung-opt" class="form-group">
+                <label class="form-check">
+                  <input type="checkbox" id="pj-sudah-diambil" checked>
+                  <span>Ternak langsung diambil hari ini (otomatis terbitkan Surat Jalan &amp; status Terjual)</span>
+                </label>
+              </div>
+
+              <div id="pj-dp-row" class="form-group" hidden>
+                <label class="form-label" for="pj-dp">Nominal DP Dibayar (Rp)</label>
+                <input type="number" id="pj-dp" class="form-control" min="1" step="1000" placeholder="Contoh: 5000000">
+                <span class="form-hint">Harus lebih kecil dari total harga jual.</span>
+              </div>
+
+              <div id="pj-rencana-group" class="form-group" hidden>
+                <label class="form-label" for="pj-rencana-ambil">Tanggal Rencana Pengambilan</label>
+                <input type="date" id="pj-rencana-ambil" class="form-control">
+                <span class="form-hint">Wajib diisi bila menggunakan skema DP / Booking atau Lunas titip kandang.</span>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="pj-catatan">Catatan Transaksi</label>
+                <input type="text" id="pj-catatan" class="form-control" maxlength="1000" placeholder="Opsional: permintaan potong/pengiriman atau catatan kesepakatan">
+              </div>
+
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap;">
+                <h3 style="font-size: var(--text-md);">Daftar Lembu Dijual / Dibooking (Hanya Stok Tersedia)</h3>
+                <button type="button" id="btn-tambah-ekor-pj" class="btn btn-tonal btn-sm">
+                  <span id="icon-plus-item-slot" aria-hidden="true"></span>
+                  <span>Tambah Pilihan Lembu</span>
+                </button>
+              </div>
+
+              <div id="pj-stok-kosong-alert" class="alert alert-error" role="status" hidden>
+                <span>Saat ini tidak ada lembu berstatus Tersedia yang siap dijual atau dibooking.</span>
+              </div>
+
+              <div id="pj-items-container" class="tx-items-list"></div>
+
+              <div class="tx-footer-summary">
+                <span id="pj-live-ekor">Total: 1 Ekor</span>
+                <div style="text-align: right;">
+                  <div id="pj-live-total" class="tabular-nums">Total Harga: Rp0</div>
+                  <div id="pj-live-sisa" class="tabular-nums" style="font-size: var(--text-xs); color: var(--color-text-secondary);" hidden>Sisa Tagihan: Rp0</div>
+                </div>
+              </div>
+            </div>
+            <div class="tp-dialog-footer">
+              <button type="button" class="btn btn-secondary" data-dialog-close>Batal</button>
+              <button type="submit" id="btn-simpan-pj" class="btn btn-primary">Simpan Transaksi Penjualan</button>
+            </div>
+          </form>
+        </div>
+      </dialog>
+
+      <!-- Dialog 2: Detail Faktur Penjualan & Riwayat Pembayaran -->
+      <dialog id="pj-detail-dialog" class="tp-dialog tp-dialog-lg" aria-labelledby="pj-detail-title">
+        <div class="tp-dialog-shell">
+          <div class="tp-dialog-header">
+            <h2 id="pj-detail-title" class="tp-dialog-title">Rincian Penjualan</h2>
+            <button type="button" class="tp-dialog-close" data-dialog-close aria-label="Tutup rincian penjualan"></button>
+          </div>
+          <div class="tp-dialog-body form-stack">
+            <div id="pj-detail-loading" class="page-loading" role="status" aria-live="polite" hidden>
+              <span class="btn-spinner" aria-hidden="true"></span>
+              <p>Memuat rincian faktur dan riwayat pembayaran...</p>
+            </div>
+            <div id="pj-detail-alert" class="alert alert-error" role="alert" hidden>
+              <span id="pj-detail-alert-text"></span>
+            </div>
+            <div id="pj-detail-content" class="form-stack" hidden>
+              <div class="detail-grid" id="pj-detail-grid"></div>
+
+              <div id="pj-detail-batal-box" class="alert alert-error" role="status" hidden>
+                <span id="pj-detail-batal-text"></span>
+              </div>
+
+              <div>
+                <h3 style="font-size: var(--text-md); margin-bottom: var(--space-2);">Daftar Ternak dalam Faktur</h3>
+                <div class="table-wrap">
+                  <table class="data-table data-table-responsive">
+                    <thead>
+                      <tr>
+                        <th>Ear Tag</th>
+                        <th>Ras &amp; Profil</th>
+                        <th>Bobot Jual</th>
+                        <th>Kandang</th>
+                        <th>Harga Jual</th>
+                        <th>Status Kunci</th>
+                      </tr>
+                    </thead>
+                    <tbody id="pj-detail-items-tbody"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div>
+                <h3 style="font-size: var(--text-md); margin-bottom: var(--space-2);">Riwayat Pembayaran &amp; Kwitansi</h3>
+                <div class="table-wrap">
+                  <table class="data-table data-table-responsive">
+                    <thead>
+                      <tr>
+                        <th>No. Kwitansi</th>
+                        <th>Tanggal</th>
+                        <th>Jenis &amp; Metode</th>
+                        <th>Nominal</th>
+                        <th>Petugas</th>
+                        <th>Cetak</th>
+                      </tr>
+                    </thead>
+                    <tbody id="pj-detail-pay-tbody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="tp-dialog-footer">
+            <button type="button" class="btn btn-secondary" data-dialog-close>Tutup</button>
+            <a href="#" id="btn-cetak-sj-detail" class="btn btn-tonal" target="_blank" rel="noopener" hidden>Cetak Surat Jalan</a>
+            <a href="#" id="btn-cetak-faktur-detail" class="btn btn-primary" target="_blank" rel="noopener">Cetak Faktur</a>
+          </div>
+        </div>
+      </dialog>
+
+      <!-- Dialog 3: Catat Cicilan / Pelunasan DP -->
+      <dialog id="pj-bayar-dialog" class="tp-dialog" aria-labelledby="pj-bayar-title">
+        <div class="tp-dialog-shell">
+          <div class="tp-dialog-header">
+            <h2 id="pj-bayar-title" class="tp-dialog-title">Catat Pembayaran / Pelunasan</h2>
+            <button type="button" class="tp-dialog-close" data-dialog-close aria-label="Tutup form pembayaran"></button>
+          </div>
+          <form id="pj-bayar-form" novalidate>
+            <div class="tp-dialog-body form-stack">
+              <div id="pj-bayar-alert" class="alert alert-error" role="alert" hidden>
+                <span id="pj-bayar-alert-text"></span>
+              </div>
+
+              <div class="detail-grid" id="pj-bayar-info" style="grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: 0;"></div>
+
+              <div class="form-group">
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: var(--space-2);">
+                  <label class="form-label" for="bayar-jumlah">Nominal Pembayaran (Rp)</label>
+                  <button type="button" id="btn-isi-lunas" class="btn btn-tonal btn-sm">Isi Sisa Lunas</button>
+                </div>
+                <input type="number" id="bayar-jumlah" class="form-control" min="1" step="1000" required>
+                <span class="form-hint" id="bayar-maks-hint">Maksimal sebesar sisa tagihan.</span>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="bayar-metode">Metode Pembayaran</label>
+                <select id="bayar-metode" class="form-control" required>
+                  <option value="tunai">Tunai</option>
+                  <option value="transfer">Transfer Bank</option>
+                </select>
+              </div>
+
+              <div class="form-group" id="bayar-ambil-wrap">
+                <label class="form-check">
+                  <input type="checkbox" id="bayar-langsung-ambil">
+                  <span>Ternak langsung diambil saat pelunasan (terbitkan Surat Jalan &amp; keluarkan stok)</span>
+                </label>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="bayar-catatan">Catatan Pembayaran</label>
+                <input type="text" id="bayar-catatan" class="form-control" maxlength="255" placeholder="Opsional: nomor referensi transfer atau keterangan">
+              </div>
+            </div>
+            <div class="tp-dialog-footer">
+              <button type="button" class="btn btn-secondary" data-dialog-close>Batal</button>
+              <button type="submit" id="btn-simpan-bayar" class="btn btn-primary">Simpan Pembayaran &amp; Terbitkan Kwitansi</button>
+            </div>
+          </form>
+        </div>
+      </dialog>
+
+      <!-- Dialog 4: Pembatalan Booking -->
+      <dialog id="pj-batal-dialog" class="tp-dialog" aria-labelledby="pj-batal-title">
+        <div class="tp-dialog-shell">
+          <div class="tp-dialog-header">
+            <h2 id="pj-batal-title" class="tp-dialog-title">Batalkan Transaksi Booking</h2>
+            <button type="button" class="tp-dialog-close" data-dialog-close aria-label="Tutup dialog pembatalan"></button>
+          </div>
+          <form id="pj-batal-form" novalidate>
+            <div class="tp-dialog-body form-stack">
+              <div id="pj-batal-alert" class="alert alert-error" role="alert" hidden>
+                <span id="pj-batal-alert-text"></span>
+              </div>
+              <div class="alert alert-info" role="note">
+                <span>Pembatalan mengembalikan status seluruh lembu pada faktur <strong id="batal-faktur-label">-</strong> ke <strong>Tersedia</strong> dan melepas kunci stok, sambil tetap menyimpan jejak kwitansi DP yang sudah masuk.</span>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="batal-alasan">Alasan Pembatalan</label>
+                <textarea id="batal-alasan" class="form-control" rows="3" minlength="3" maxlength="255" required placeholder="Contoh: Pembeli membatalkan pesanan karena jadwal berubah"></textarea>
+              </div>
+            </div>
+            <div class="tp-dialog-footer">
+              <button type="button" class="btn btn-secondary" data-dialog-close>Kembali</button>
+              <button type="submit" id="btn-konfirmasi-batal" class="btn btn-danger">Konfirmasi Pembatalan</button>
+            </div>
+          </form>
+        </div>
+      </dialog>
+    </div>
+  </div>
+
+  <script src="assets/js/api.js" defer></script>
+  <script src="assets/js/layout.js" defer></script>
+  <script src="assets/js/penjualan.js" defer></script>
+</body>
+</html>

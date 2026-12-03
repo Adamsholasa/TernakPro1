@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stok Ternak | TernakPro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap">
+  <link rel="stylesheet" href="assets/css/tokens.css">
+  <link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+  <div id="app-shell" class="app-shell">
+    <div id="page-content">
+      <section class="kpi-strip" aria-label="Ringkasan stok di kandang">
+        <div class="kpi-card">
+          <span class="kpi-label">Total di Kandang</span>
+          <span class="kpi-value" id="kpi-total-kandang">-</span>
+          <span class="kpi-note" id="kpi-rincian-status">Memuat ringkasan...</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Tersedia Siap Jual</span>
+          <span class="kpi-value" id="kpi-tersedia">-</span>
+          <span class="kpi-note">Siap dijual atau dibooking</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Nilai Perolehan (Kandang)</span>
+          <span class="kpi-value" id="kpi-nilai-perolehan">-</span>
+          <span class="kpi-note">Total harga beli ternak aktif</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Estimasi Nilai Pasar</span>
+          <span class="kpi-value" id="kpi-nilai-pasar">-</span>
+          <span class="kpi-note">Bobot terkini &times; acuan/kg ras</span>
+        </div>
+      </section>
+
+      <div class="page-toolbar">
+        <div class="toolbar-filters">
+          <div class="filter-field filter-search">
+            <label class="form-label" for="filter-q">Cari Ear Tag / Ternak</label>
+            <div class="search-input-wrap">
+              <span id="icon-search-slot" aria-hidden="true"></span>
+              <input type="search" id="filter-q" class="form-control" placeholder="Ear tag, ras, kandang, pemasok...">
+            </div>
+          </div>
+          <div class="filter-field">
+            <label class="form-label" for="filter-ras">Ras</label>
+            <select id="filter-ras" class="form-control">
+              <option value="">Semua Ras</option>
+            </select>
+          </div>
+          <div class="filter-field">
+            <label class="form-label" for="filter-kandang">Kandang</label>
+            <select id="filter-kandang" class="form-control">
+              <option value="">Semua Kandang</option>
+            </select>
+          </div>
+          <div class="filter-field">
+            <label class="form-label" for="filter-status">Status</label>
+            <select id="filter-status" class="form-control">
+              <option value="di_kandang">Di Kandang (Aktif)</option>
+              <option value="">Semua Status</option>
+              <option value="tersedia">Tersedia</option>
+              <option value="booking">Booking</option>
+              <option value="sakit_karantina">Sakit / Karantina</option>
+              <option value="terjual">Terjual</option>
+            </select>
+          </div>
+        </div>
+        <button type="button" id="btn-tambah-stok-awal" class="btn btn-primary" hidden>
+          <span id="icon-plus-slot" aria-hidden="true"></span>
+          <span>Tambah Stok Awal</span>
+        </button>
+      </div>
+
+      <section class="card" aria-labelledby="stok-table-heading">
+        <div class="summary-strip">
+          <div style="display:flex; align-items:center; gap:var(--space-3); flex-wrap:wrap;">
+            <strong id="stok-table-heading">Katalog Ternak per Ekor</strong>
+            <span id="stok-summary-info" class="td-meta">Memuat data stok...</span>
+          </div>
+          <div class="view-switch" role="group" aria-label="Pilih mode tampilan stok">
+            <button type="button" id="btn-view-cards" class="view-switch-btn" aria-pressed="true">Kartu Foto</button>
+            <button type="button" id="btn-view-table" class="view-switch-btn" aria-pressed="false">Tabel</button>
+          </div>
+        </div>
+        <div id="stok-gallery" class="cattle-gallery-grid"></div>
+        <div id="stok-table-wrap" class="table-wrap" hidden>
+          <table class="data-table data-table-responsive">
+            <thead>
+              <tr>
+                <th>Ear Tag</th>
+                <th>Ras &amp; Profil</th>
+                <th>Kandang</th>
+                <th>Bobot Terkini</th>
+                <th>Harga Beli / Pasar</th>
+                <th>Status</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="stok-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Dialog 1: Detail Individu, Riwayat Bobot & Kartu Mutasi -->
+      <dialog id="detail-dialog" class="tp-dialog tp-dialog-lg" aria-labelledby="detail-dialog-title">
+        <div class="tp-dialog-shell">
+          <div class="tp-dialog-header">
+            <h2 id="detail-dialog-title" class="tp-dialog-title">Kartu Stok Lembu</h2>
+            <button type="button" class="tp-dialog-close" data-dialog-close aria-label="Tutup kartu stok"></button>
+          </div>
+          <div class="tp-dialog-body">
+            <div id="detail-loading" class="page-loading" role="status" aria-live="polite" hidden>
+              <span class="btn-spinner" aria-hidden="true"></span>
+              <p>Memuat profil, riwayat bobot, dan mutasi lembu...</p>
+            </div>
+            <div id="detail-alert" class="alert alert-error" role="alert" hidden>
+              <span id="detail-alert-text"></span>
+            </div>
+            <div id="detail-content" hidden>
+              <img id="detail-hero-img" class="detail-hero-img" src="" alt="Foto ras ternak" hidden>
+              <div class="detail-grid" id="detail-profil-grid"></div>
+
+              <div class="tp-tabs" role="tablist" aria-label="Riwayat ternak">
+                <button type="button" class="tp-tab-btn" role="tab" id="tab-mutasi" aria-selected="true" aria-controls="panel-mutasi">
+                  Kartu Mutasi (<span id="count-mutasi">0</span>)
+                </button>
+                <button type="button" class="tp-tab-btn" role="tab" id="tab-bobot" aria-selected="false" aria-controls="panel-bobot">
+                  Riwayat Bobot (<span id="count-bobot">0</span>)
+                </button>
+              </div>
+
+              <div id="panel-mutasi" class="tp-tab-panel" role="tabpanel" aria-labelledby="tab-mutasi">
+                <ul class="timeline-list" id="mutasi-list"></ul>
+              </div>
+              <div id="panel-bobot" class="tp-tab-panel" role="tabpanel" aria-labelledby="tab-bobot" hidden>
+                <ul class="timeline-list" id="bobot-list"></ul>
+              </div>
+            </div>
+          </div>
+          <div class="tp-dialog-footer" id="detail-dialog-footer">
+            <div id="detail-action-bar" style="display:flex; flex-wrap:wrap; gap:var(--space-2); margin-right:auto;"></div>
+            <button type="button" class="btn btn-secondary" data-dialog-close>Tutup</button>
+          </div>
+        </div>
+      </dialog>
+
+      <!-- Dialog 2: Tambah Stok Awal (khusus admin_kasir) -->
+      <dialog id="stok-awal-dialog" class="tp-dialog" aria-labelledby="stok-awal-title">
+        <div class="tp-dialog-shell">
+          <div class="tp-dialog-header">
+            <h2 id="stok-awal-title" class="tp-dialog-title">Input Stok Awal Kandang</h2>
+            <button type="button" class="tp-dialog-close" data-dialog-close aria-label="Tutup form stok awal"></button>
+          </div>
+          <form id="stok-awal-form" novalidate>
+            <div class="tp-dialog-body form-stack">
+              <div class="alert alert-info">
+                <span>Gunakan form ini hanya untuk mendata lembu yang sudah berada di kandang sebelum sistem dipakai. Pengadaan baru dicatat melalui modul <strong>Pembelian</strong>.</span>
+              </div>
+              <div id="stok-awal-alert" class="alert alert-error" role="alert" hidden>
+                <span id="stok-awal-alert-text"></span>
+              </div>
+
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label class="form-label" for="sa-eartag">Ear Tag Unik</label>
+                  <input type="text" id="sa-eartag" class="form-control font-mono" maxlength="50" placeholder="Contoh: ET-LIM-009" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="sa-ras">Jenis &amp; Ras</label>
+                  <select id="sa-ras" class="form-control" required></select>
+                </div>
+              </div>
+
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label class="form-label" for="sa-kelamin">Jenis Kelamin</label>
+                  <select id="sa-kelamin" class="form-control" required>
+                    <option value="jantan">Jantan</option>
+                    <option value="betina">Betina</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="sa-umur">Perkiraan Umur (Bulan)</label>
+                  <input type="number" id="sa-umur" class="form-control tabular-nums" min="1" max="240" step="1" required>
+                </div>
+              </div>
+
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label class="form-label" for="sa-bobot">Bobot Awal (Kg)</label>
+                  <input type="number" id="sa-bobot" class="form-control tabular-nums" min="20" max="2000" step="0.5" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="sa-harga">Nilai Perolehan / Beli (Rp)</label>
+                  <input type="number" id="sa-harga" class="form-control tabular-nums" min="0" step="50000" required>
+                </div>
+              </div>
+
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label class="form-label" for="sa-kandang">Kandang Penempatan</label>
+                  <select id="sa-kandang" class="form-control" required></select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="sa-pemasok">Pemasok Asal</label>
+                  <select id="sa-pemasok" class="form-control" required></select>
+                </div>
+              </div>
+
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label class="form-label" for="sa-tanggal">Tanggal Masuk</label>
+                  <input type="date" id="sa-tanggal" class="form-control" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="sa-catatan">Catatan Kondisi</label>
+                  <input type="text" id="sa-catatan" class="form-control" maxlength="500" placeholder="Opsional">
+                </div>
+              </div>
+            </div>
+            <div class="tp-dialog-footer">
+              <button type="button" class="btn btn-secondary" data-dialog-close>Batal</button>
+              <button type="submit" id="btn-simpan-stok-awal" class="btn btn-primary">Simpan Stok Awal</button>
+            </div>
+          </form>
+        </div>
+      </dialog>
+
+      <!-- Dialog 3: Update Bobot Berkala (Append-Only) -->
+      <dialog id="bobot-dialog" class="tp-dialog tp-dialog-sm" aria-labelledby="bobot-title">
+        <div class="tp-dialog-shell">
+          <div class="tp-dialog-header">
+            <h2 id="bobot-title" class="tp-dialog-title">Update Bobot Berkala</h2>
+            <button type="button" class="tp-dialog-close" data-dialog-close aria-label="Tutup form timbang"></button>
+          </div>
+          <form id="bobot-form" novalidate>
+            <div class="tp-dialog-body form-stack">
+              <div id="bobot-info" class="form-hint"></div>
+              <div id="bobot-alert" class="alert alert-error" role="alert" hidden>
+                <span id="bobot-alert-text"></span>
+              </div>
+              <input type="hidden" id="bobot-lembu-id" value="">
+
+              <div class="form-group">
+                <label class="form-label" for="bobot-tanggal">Tanggal Ukur</label>
+                <input type="date" id="bobot-tanggal" class="form-control" required>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="bobot-nilai">Bobot Hasil Timbang (Kg)</label>
+                <input type="number" id="bobot-nilai" class="form-control tabular-nums" min="20" max="2000" step="0.5" required>
+                <span class="form-hint">Disimpan sebagai riwayat baru (tidak menimpa pengukuran lama).</span>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="bobot-catatan">Catatan Penimbangan</label>
+                <input type="text" id="bobot-catatan" class="form-control" maxlength="255" placeholder="Contoh: Penimbangan rutin bulanan">
+              </div>
+            </div>
+            <div class="tp-dialog-footer">
+              <button type="button" class="btn btn-secondary" data-dialog-close>Batal</button>
+              <button type="submit" id="btn-simpan-bobot" class="btn btn-primary">Simpan Timbangan</button>
+            </div>
+          </form>
+        </div>
+      </dialog>
+
+      <!-- Dialog 4: Pindah Kandang -->
+      <dialog id="pindah-dialog" class="tp-dialog tp-dialog-sm" aria-labelledby="pindah-title">
+        <div class="tp-dialog-shell">
+          <div class="tp-dialog-header">
+            <h2 id="pindah-title" class="tp-dialog-title">Pindah Kandang</h2>
+            <button type="button" class="tp-dialog-close" data-dialog-close aria-label="Tutup form pindah kandang"></button>
+          </div>
+          <form id="pindah-form" novalidate>
+            <div class="tp-dialog-body form-stack">
+              <div id="pindah-info" class="form-hint"></div>
+              <div id="pindah-alert" class="alert alert-error" role="alert" hidden>
+                <span id="pindah-alert-text"></span>
+              </div>
+              <input type="hidden" id="pindah-lembu-id" value="">
+
+              <div class="form-group">
+                <label class="form-label" for="pindah-kandang-tujuan">Kandang Tujuan</label>
+                <select id="pindah-kandang-tujuan" class="form-control" required></select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="pindah-keterangan">Keterangan Pemindahan</label>
+                <input type="text" id="pindah-keterangan" class="form-control" maxlength="255" placeholder="Contoh: Siap jual dipindah ke Blok B">
+              </div>
+            </div>
+            <div class="tp-dialog-footer">
+              <button type="button" class="btn btn-secondary" data-dialog-close>Batal</button>
+              <button type="submit" id="btn-simpan-pindah" class="btn btn-primary">Simpan Perpindahan</button>
+            </div>
+          </form>
+        </div>
+      </dialog>
+
+      <!-- Dialog 5: Ubah Status Kesehatan (Tersedia <-> Sakit/Karantina) -->
+      <dialog id="status-dialog" class="tp-dialog tp-dialog-sm" aria-labelledby="status-title">
+        <div class="tp-dialog-shell">
+          <div class="tp-dialog-header">
+            <h2 id="status-title" class="tp-dialog-title">Ubah Status Kesehatan</h2>
+            <button type="button" class="tp-dialog-close" data-dialog-close aria-label="Tutup form ubah status"></button>
+          </div>
+          <form id="status-form" novalidate>
+            <div class="tp-dialog-body form-stack">
+              <div id="status-info" class="form-hint"></div>
+              <div id="status-alert" class="alert alert-error" role="alert" hidden>
+                <span id="status-alert-text"></span>
+              </div>
+              <input type="hidden" id="status-lembu-id" value="">
+
+              <div class="form-group">
+                <label class="form-label" for="status-tujuan">Status Baru</label>
+                <select id="status-tujuan" class="form-control" required>
+                  <option value="sakit_karantina">Sakit / Karantina</option>
+                  <option value="tersedia">Tersedia (Sehat Kembali)</option>
+                </select>
+                <span class="form-hint">Lembu berstatus Sakit / Karantina tidak dapat dijual sebelum dinyatakan Tersedia kembali.</span>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="status-keterangan">Alasan / Catatan Medis</label>
+                <input type="text" id="status-keterangan" class="form-control" maxlength="255" placeholder="Contoh: Observasi nafsu makan menurun / sudah pulih" required>
+              </div>
+            </div>
+            <div class="tp-dialog-footer">
+              <button type="button" class="btn btn-secondary" data-dialog-close>Batal</button>
+              <button type="submit" id="btn-simpan-status" class="btn btn-primary">Simpan Status</button>
+            </div>
+          </form>
+        </div>
+      </dialog>
+    </div>
+  </div>
+
+  <script src="assets/js/api.js" defer></script>
+  <script src="assets/js/layout.js" defer></script>
+  <script src="assets/js/stok.js" defer></script>
+</body>
+</html>

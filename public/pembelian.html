@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pembelian Ternak | TernakPro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap">
+  <link rel="stylesheet" href="assets/css/tokens.css">
+  <link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+  <div id="app-shell" class="app-shell">
+    <div id="page-content">
+      <section class="kpi-strip" aria-label="Ringkasan pembelian ternak">
+        <div class="kpi-card">
+          <span class="kpi-label">Transaksi Pembelian</span>
+          <span class="kpi-value" id="pb-kpi-transaksi">-</span>
+          <span class="kpi-note">Sesuai filter yang aktif</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Total Ternak Masuk</span>
+          <span class="kpi-value" id="pb-kpi-ekor">-</span>
+          <span class="kpi-note">Otomatis masuk ke stok tersedia</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Total Nilai Pembelian</span>
+          <span class="kpi-value" id="pb-kpi-nilai">-</span>
+          <span class="kpi-note">Akumulasi nilai perolehan</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Rata-rata / Ekor</span>
+          <span class="kpi-value" id="pb-kpi-rata">-</span>
+          <span class="kpi-note">Total nilai dibagi jumlah ekor</span>
+        </div>
+      </section>
+
+      <div class="page-toolbar">
+        <div class="toolbar-filters">
+          <div class="filter-field filter-search">
+            <label class="form-label" for="filter-q">Cari Nota / Pemasok</label>
+            <div class="search-input-wrap">
+              <span id="icon-search-slot" aria-hidden="true"></span>
+              <input type="search" id="filter-q" class="form-control" placeholder="No. nota PB atau nama pemasok...">
+            </div>
+          </div>
+          <div class="filter-field">
+            <label class="form-label" for="filter-pemasok">Pemasok</label>
+            <select id="filter-pemasok" class="form-control">
+              <option value="">Semua Pemasok</option>
+            </select>
+          </div>
+          <div class="filter-field">
+            <label class="form-label" for="filter-mulai">Dari Tanggal</label>
+            <input type="date" id="filter-mulai" class="form-control">
+          </div>
+          <div class="filter-field">
+            <label class="form-label" for="filter-selesai">Sampai Tanggal</label>
+            <input type="date" id="filter-selesai" class="form-control">
+          </div>
+        </div>
+        <button type="button" id="btn-tambah-pembelian" class="btn btn-primary">
+          <span id="icon-plus-slot" aria-hidden="true"></span>
+          <span>Input Pembelian</span>
+        </button>
+      </div>
+
+      <section class="card" aria-labelledby="pb-table-heading">
+        <div class="summary-strip">
+          <strong id="pb-table-heading">Riwayat Pembelian Ternak Masuk</strong>
+          <span id="pb-summary-info">Memuat data...</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table data-table-responsive">
+            <thead>
+              <tr>
+                <th>No. Nota</th>
+                <th>Tanggal</th>
+                <th>Pemasok</th>
+                <th>Jumlah Ekor</th>
+                <th>Total Harga</th>
+                <th>Petugas</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="pb-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Dialog 1: Input Pembelian Baru (Multi-Ekor) -->
+      <dialog id="pb-form-dialog" class="tp-dialog tp-dialog-lg" aria-labelledby="pb-form-title">
+        <div class="tp-dialog-shell">
+          <div class="tp-dialog-header">
+            <h2 id="pb-form-title" class="tp-dialog-title">Input Pembelian Ternak Masuk</h2>
+            <button type="button" class="tp-dialog-close" data-dialog-close aria-label="Tutup form pembelian"></button>
+          </div>
+          <form id="pb-form" novalidate>
+            <div class="tp-dialog-body form-stack">
+              <div id="pb-form-alert" class="alert alert-error" role="alert" hidden>
+                <span id="pb-form-alert-text"></span>
+              </div>
+
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label class="form-label" for="pb-tanggal">Tanggal Pembelian</label>
+                  <input type="date" id="pb-tanggal" class="form-control" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="pb-pemasok">Pemasok / Peternak Mitra</label>
+                  <select id="pb-pemasok" class="form-control" required></select>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="pb-catatan">Catatan Pembelian</label>
+                <input type="text" id="pb-catatan" class="form-control" maxlength="1000" placeholder="Opsional: keterangan pengadaan atau pengiriman">
+              </div>
+
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap;">
+                <h3 style="font-size: var(--text-md);">Daftar Lembu Dibeli (Per Ekor)</h3>
+                <button type="button" id="btn-tambah-ekor" class="btn btn-tonal btn-sm">
+                  <span id="icon-plus-item-slot" aria-hidden="true"></span>
+                  <span>Tambah Baris Ekor</span>
+                </button>
+              </div>
+
+              <div id="pb-items-container" class="tx-items-list"></div>
+
+              <div class="tx-footer-summary">
+                <span id="pb-live-ekor">Total: 1 Ekor</span>
+                <span id="pb-live-total" class="tabular-nums">Rp0</span>
+              </div>
+            </div>
+            <div class="tp-dialog-footer">
+              <button type="button" class="btn btn-secondary" data-dialog-close>Batal</button>
+              <button type="submit" id="btn-simpan-pb" class="btn btn-primary">Simpan Pembelian &amp; Tambah Stok</button>
+            </div>
+          </form>
+        </div>
+      </dialog>
+
+      <!-- Dialog 2: Detail Nota Pembelian -->
+      <dialog id="pb-detail-dialog" class="tp-dialog tp-dialog-lg" aria-labelledby="pb-detail-title">
+        <div class="tp-dialog-shell">
+          <div class="tp-dialog-header">
+            <h2 id="pb-detail-title" class="tp-dialog-title">Detail Pembelian</h2>
+            <button type="button" class="tp-dialog-close" data-dialog-close aria-label="Tutup detail pembelian"></button>
+          </div>
+          <div class="tp-dialog-body">
+            <div id="pb-detail-loading" class="page-loading" role="status" aria-live="polite" hidden>
+              <span class="btn-spinner" aria-hidden="true"></span>
+              <p>Memuat rincian nota pembelian...</p>
+            </div>
+            <div id="pb-detail-alert" class="alert alert-error" role="alert" hidden>
+              <span id="pb-detail-alert-text"></span>
+            </div>
+            <div id="pb-detail-content" hidden>
+              <div class="detail-grid" id="pb-detail-grid"></div>
+              <div class="table-wrap">
+                <table class="data-table data-table-responsive">
+                  <thead>
+                    <tr>
+                      <th>Ear Tag</th>
+                      <th>Ras &amp; Profil</th>
+                      <th>Bobot Beli</th>
+                      <th>Metode &amp; Harga</th>
+                      <th>Kandang Tujuan</th>
+                      <th>Subtotal</th>
+                    </tr>
+                  </thead>
+                  <tbody id="pb-detail-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <div class="tp-dialog-footer">
+            <button type="button" class="btn btn-secondary" data-dialog-close>Tutup</button>
+            <a href="#" id="btn-cetak-dari-detail" class="btn btn-primary" target="_blank" rel="noopener">Cetak Nota Pembelian</a>
+          </div>
+        </div>
+      </dialog>
+    </div>
+  </div>
+
+  <script src="assets/js/api.js" defer></script>
+  <script src="assets/js/layout.js" defer></script>
+  <script src="assets/js/pembelian.js" defer></script>
+</body>
+</html>

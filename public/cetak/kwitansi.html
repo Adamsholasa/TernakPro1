@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kwitansi Pembayaran | TernakPro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap">
+  <link rel="stylesheet" href="../assets/css/print.css">
+</head>
+<body>
+  <div class="print-toolbar no-print">
+    <a href="../penjualan.html" id="btn-back-doc" class="print-btn print-btn-secondary">Kembali ke Penjualan</a>
+    <button type="button" id="btn-print-doc" class="print-btn print-btn-primary">Cetak Kwitansi (PDF / Printer)</button>
+  </div>
+
+  <main class="doc-sheet" id="kwitansi-sheet">
+    <div id="kwitansi-status" class="doc-status-box">Memuat kwitansi pembayaran...</div>
+  </main>
+
+  <script src="../assets/js/api.js" defer></script>
+  <script src="../assets/js/cetak-kwitansi.js" defer></script>
+</body>
+</html>

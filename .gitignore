@@ -1,0 +1,8 @@
+# Kredensial lokal (jangan pernah di-commit ke Git)
+config/config.local.php
+
+# File sistem & editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

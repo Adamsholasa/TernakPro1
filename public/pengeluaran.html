@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pengeluaran Operasional | TernakPro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap">
+  <link rel="stylesheet" href="assets/css/tokens.css">
+  <link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+  <div id="app-shell" class="app-shell">
+    <div id="page-content">
+      <section class="kpi-strip" aria-label="Ringkasan pengeluaran operasional">
+        <div class="kpi-card">
+          <span class="kpi-label">Total Pengeluaran Aktif</span>
+          <span class="kpi-value" id="pg-kpi-aktif">-</span>
+          <span class="kpi-note">Akumulasi biaya operasional sah</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Pengeluaran Bulan Ini</span>
+          <span class="kpi-value" id="pg-kpi-bulan">-</span>
+          <span class="kpi-note">Berjalan sejak awal bulan</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Transaksi Aktif</span>
+          <span class="kpi-value" id="pg-kpi-jml-aktif">-</span>
+          <span class="kpi-note">Tercatat pada buku kas operasional</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Dibatalkan (Audit)</span>
+          <span class="kpi-value" id="pg-kpi-batal">-</span>
+          <span class="kpi-note">Riwayat pembatalan tetap tersimpan</span>
+        </div>
+      </section>
+
+      <div class="page-toolbar">
+        <div class="toolbar-filters">
+          <div class="filter-field filter-search">
+            <label class="form-label" for="filter-q">Cari Bukti / Uraian</label>
+            <div class="search-input-wrap">
+              <span id="icon-search-slot" aria-hidden="true"></span>
+              <input type="search" id="filter-q" class="form-control" placeholder="No. bukti PG, uraian, atau kategori...">
+            </div>
+          </div>
+          <div class="filter-field">
+            <label class="form-label" for="filter-kategori">Kategori Biaya</label>
+            <select id="filter-kategori" class="form-control">
+              <option value="">Semua Kategori</option>
+            </select>
+          </div>
+          <div class="filter-field">
+            <label class="form-label" for="filter-status">Status</label>
+            <select id="filter-status" class="form-control">
+              <option value="">Semua Status</option>
+              <option value="aktif">Aktif</option>
+              <option value="dibatalkan">Dibatalkan</option>
+            </select>
+          </div>
+          <div class="filter-field">
+            <label class="form-label" for="filter-mulai">Dari Tanggal</label>
+            <input type="date" id="filter-mulai" class="form-control">
+          </div>
+          <div class="filter-field">
+            <label class="form-label" for="filter-selesai">Sampai Tanggal</label>
+            <input type="date" id="filter-selesai" class="form-control">
+          </div>
+        </div>
+        <button type="button" id="btn-tambah-pg" class="btn btn-primary">
+          <span id="icon-plus-slot" aria-hidden="true"></span>
+          <span>Catat Pengeluaran</span>
+        </button>
+      </div>
+
+      <section class="card" aria-labelledby="pg-table-heading">
+        <div class="summary-strip">
+          <strong id="pg-table-heading">Catatan Biaya Operasional Peternakan</strong>
+          <span id="pg-summary-info">Memuat data...</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table data-table-responsive">
+            <thead>
+              <tr>
+                <th>No. Bukti</th>
+                <th>Tanggal</th>
+                <th>Kategori</th>
+                <th>Uraian &amp; Kaitan</th>
+                <th>Metode &amp; Nominal</th>
+                <th>Status</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="pg-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Dialog Input / Edit Pengeluaran -->
+      <dialog id="pg-form-dialog" class="tp-dialog tp-dialog-lg" aria-labelledby="pg-form-title">
+        <div class="tp-dialog-shell">
+          <div class="tp-dialog-header">
+            <h2 id="pg-form-title" class="tp-dialog-title">Catat Pengeluaran Operasional</h2>
+            <button type="button" class="tp-dialog-close" data-dialog-close aria-label="Tutup form pengeluaran"></button>
+          </div>
+          <form id="pg-form" novalidate>
+            <div class="tp-dialog-body form-stack">
+              <div id="pg-form-alert" class="alert alert-error" role="alert" hidden>
+                <span id="pg-form-alert-text"></span>
+              </div>
+
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label class="form-label" for="pg-tanggal">Tanggal Pengeluaran</label>
+                  <input type="date" id="pg-tanggal" class="form-control" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="pg-kategori">Kategori Biaya</label>
+                  <select id="pg-kategori" class="form-control" required></select>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="pg-uraian">Uraian Pengeluaran</label>
+                <input type="text" id="pg-uraian" class="form-control" minlength="3" maxlength="255" required placeholder="Contoh: Pembelian 30 karung konsentrat dan vitamin B kompleks">
+              </div>
+
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label class="form-label" for="pg-nominal">Nominal Biaya (Rp)</label>
+                  <input type="number" id="pg-nominal" class="form-control" min="1" step="500" required placeholder="Contoh: 450000">
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="pg-metode">Metode Pembayaran</label>
+                  <select id="pg-metode" class="form-control" required>
+                    <option value="tunai">Tunai</option>
+                    <option value="transfer">Transfer Bank</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label class="form-label" for="pg-kandang">Kandang Terkait (Opsional)</label>
+                  <select id="pg-kandang" class="form-control">
+                    <option value="">Biaya Umum (Semua Kandang)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="pg-lembu">Lembu Terkait (Opsional)</label>
+                  <select id="pg-lembu" class="form-control">
+                    <option value="">Tidak Spesifik 1 Ekor</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="pg-catatan">Catatan Tambahan</label>
+                <input type="text" id="pg-catatan" class="form-control" maxlength="1000" placeholder="Opsional: nama toko, nota fisik, atau keterangan tambahan">
+              </div>
+            </div>
+            <div class="tp-dialog-footer">
+              <button type="button" class="btn btn-secondary" data-dialog-close>Batal</button>
+              <button type="submit" id="btn-simpan-pg" class="btn btn-primary">Simpan Pengeluaran</button>
+            </div>
+          </form>
+        </div>
+      </dialog>
+
+      <!-- Dialog Batalkan Pengeluaran -->
+      <dialog id="pg-batal-dialog" class="tp-dialog" aria-labelledby="pg-batal-title">
+        <div class="tp-dialog-shell">
+          <div class="tp-dialog-header">
+            <h2 id="pg-batal-title" class="tp-dialog-title">Batalkan Catatan Pengeluaran</h2>
+            <button type="button" class="tp-dialog-close" data-dialog-close aria-label="Tutup dialog pembatalan"></button>
+          </div>
+          <form id="pg-batal-form" novalidate>
+            <div class="tp-dialog-body form-stack">
+              <div id="pg-batal-alert" class="alert alert-error" role="alert" hidden>
+                <span id="pg-batal-alert-text"></span>
+              </div>
+              <div class="alert alert-info" role="note">
+                <span>Pembatalan mengubah status <strong id="pg-batal-label">-</strong> menjadi Dibatalkan sehingga tidak dihitung pada rekap keuangan, namun tetap tersimpan sebagai jejak audit.</span>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="pg-batal-alasan">Alasan Pembatalan</label>
+                <textarea id="pg-batal-alasan" class="form-control" rows="3" minlength="3" maxlength="255" required placeholder="Contoh: Salah pencatatan nominal, diganti nomor bukti baru"></textarea>
+              </div>
+            </div>
+            <div class="tp-dialog-footer">
+              <button type="button" class="btn btn-secondary" data-dialog-close>Kembali</button>
+              <button type="submit" id="btn-konfirmasi-batal-pg" class="btn btn-danger">Konfirmasi Batalkan</button>
+            </div>
+          </form>
+        </div>
+      </dialog>
+    </div>
+  </div>
+
+  <script src="assets/js/api.js" defer></script>
+  <script src="assets/js/layout.js" defer></script>
+  <script src="assets/js/pengeluaran.js" defer></script>
+</body>
+</html>

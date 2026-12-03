@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard | TernakPro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap">
+  <link rel="stylesheet" href="assets/css/tokens.css">
+  <link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+  <div id="app-shell" class="app-shell">
+    <div id="page-content">
+      <div class="bento-header">
+        <div>
+          <h2 class="bento-greeting-title" id="dash-greeting">Selamat datang!</h2>
+          <p class="bento-greeting-sub" id="dash-sub">Ringkasan stok ternak, transaksi, dan pengingat operasional peternakan.</p>
+        </div>
+        <div class="bento-period-wrap">
+          <span id="dash-cal-icon" aria-hidden="true"></span>
+          <label class="sr-only" for="dash-periode">Pilih Periode Ringkasan</label>
+          <select id="dash-periode">
+            <option value="bulan_ini">Bulan Ini</option>
+            <option value="30_hari">30 Hari Terakhir</option>
+            <option value="3_bulan">3 Bulan Terakhir</option>
+            <option value="tahun_ini">Tahun Ini</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="quick-actions-bar" id="dash-quick-actions" aria-label="Pintasan alur kerja utama"></div>
+
+      <section class="kpi-strip" aria-label="Metrik utama peternakan">
+        <div class="kpi-card">
+          <span class="kpi-label">Total Ternak di Kandang</span>
+          <span class="kpi-value" id="kpi-total-kandang">-</span>
+          <span class="kpi-note" id="kpi-stok-detail">-</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label" id="kpi-card2-label">Pembelian Periode</span>
+          <span class="kpi-value" id="kpi-pembelian-ekor">-</span>
+          <span class="kpi-note" id="kpi-pembelian-nilai">-</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label" id="kpi-card3-label">Penjualan &amp; Booking</span>
+          <span class="kpi-value" id="kpi-penjualan-ekor">-</span>
+          <span class="kpi-note" id="kpi-penjualan-nilai">-</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label" id="kpi-card4-label">Uang Masuk Periode</span>
+          <span class="kpi-value" id="kpi-uang-masuk">-</span>
+          <span class="kpi-note" id="kpi-pengeluaran-note">-</span>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="dash-gallery-heading" style="margin-bottom: var(--space-5);">
+        <div class="bento-card-head">
+          <h3 class="bento-card-title" id="dash-gallery-heading">Contoh Stok Ternak Siap Jual</h3>
+          <a class="btn btn-tonal btn-sm" href="stok.html">Lihat Semua Katalog &rarr;</a>
+        </div>
+        <div class="cattle-gallery-grid" id="dash-cattle-gallery"></div>
+      </section>
+
+      <section class="bento-grid-main" aria-label="Visualisasi tren dan komposisi stok">
+        <article class="card">
+          <div class="bento-card-head">
+            <h3 class="bento-card-title">
+              <span id="dash-chart-icon" aria-hidden="true"></span>
+              <span>Grafik Transaksi 6 Bulan</span>
+            </h3>
+            <div class="bento-pill-group" role="group" aria-label="Pilih mode grafik">
+              <button type="button" class="bento-pill" data-chart-mode="penjualan" aria-pressed="true">Penjualan</button>
+              <button type="button" class="bento-pill" data-chart-mode="pembelian" aria-pressed="false">Pembelian</button>
+              <button type="button" class="bento-pill" data-chart-mode="nilai" aria-pressed="false">Omzet &amp; Biaya</button>
+            </div>
+          </div>
+          <div class="bento-chart-wrap" id="dash-chart-wrap">
+            <canvas id="dash-trend-canvas" aria-label="Grafik tren transaksi 6 bulan"></canvas>
+            <div id="dash-chart-fallback" hidden></div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="bento-card-head">
+            <h3 class="bento-card-title">
+              <span>Stok Berdasarkan Ras</span>
+            </h3>
+            <a class="btn btn-tonal btn-sm" href="stok.html">Lihat Stok</a>
+          </div>
+          <div class="bento-ras-body">
+            <div class="bento-donut-wrap">
+              <canvas id="dash-ras-canvas" aria-label="Distribusi stok lembu per ras"></canvas>
+              <div class="bento-donut-center">
+                <span class="bento-donut-num" id="dash-donut-total">-</span>
+                <span class="bento-donut-unit">Ekor</span>
+              </div>
+            </div>
+            <ul class="ras-breakdown-list" id="dash-ras-list"></ul>
+          </div>
+        </article>
+      </section>
+
+      <section class="bento-grid-main" aria-label="Aktivitas terbaru dan pengingat operasional">
+        <article class="card">
+          <div class="bento-card-head">
+            <h3 class="bento-card-title">Transaksi Terbaru</h3>
+            <span class="td-meta" id="dash-trx-hint">Gabungan penjualan, pembelian &amp; pengeluaran</span>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table data-table-responsive">
+              <thead>
+                <tr>
+                  <th>Tanggal</th>
+                  <th>Jenis &amp; Nomor</th>
+                  <th>Keterangan</th>
+                  <th>Nilai</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="dash-trx-tbody"></tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="bento-card-head">
+            <h3 class="bento-card-title">
+              <span id="dash-warn-icon" aria-hidden="true"></span>
+              <span>Pengingat Penting</span>
+            </h3>
+          </div>
+          <ul class="reminder-list" id="dash-reminder-list"></ul>
+          <div class="tips-banner" id="dash-tips">
+            <strong>Tips Operasional:</strong> Perbarui bobot timbang berkala dan catat pengeluaran operasional agar laporan arus kas serta estimasi nilai pasar tetap akurat.
+          </div>
+        </article>
+      </section>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+  <script src="assets/js/api.js" defer></script>
+  <script src="assets/js/layout.js" defer></script>
+  <script src="assets/js/dashboard.js" defer></script>
+</body>
+</html>

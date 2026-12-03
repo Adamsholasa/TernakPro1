@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Masuk | TernakPro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap">
+  <link rel="stylesheet" href="assets/css/tokens.css">
+  <link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+  <div class="login-page">
+    <aside class="login-brand" aria-label="Informasi sistem">
+      <div class="brand-lockup">
+        <span class="brand-logo-frame">
+          <img
+            class="brand-logo-img"
+            src="assets/img/logo-harahap.jpg"
+            alt="Logo Peternakan Lembu Harahap Simataniari"
+            width="54"
+            height="54"
+            fetchpriority="high"
+          >
+        </span>
+        <div>
+          <div class="brand-name">TernakPro</div>
+          <div class="brand-sub">Peternakan Lembu Harahap Simataniari</div>
+        </div>
+      </div>
+
+      <div class="login-brand-copy">
+        <img src="assets/img/ras/limousin.jpg" alt="Ternak Sapi Potong Peternakan Lembu Harahap Simataniari" style="width:100%; max-height:220px; object-fit:cover; border-radius:var(--radius-md); border:1px solid var(--sidebar-divider); margin-bottom:var(--space-5);">
+        <h2>Kelola Peternakan Lebih Mudah &amp; Tertib</h2>
+        <p>Pantau persediaan sapi per ekor beserta foto ras, catat pembelian, kelola booking DP, dan cetak dokumen resmi dalam satu sistem sederhana.</p>
+      </div>
+
+      <footer class="login-brand-footer">
+        TernakPro &middot; Sistem Manajemen Peternakan Lembu Harahap Simataniari
+      </footer>
+    </aside>
+
+    <main class="login-main">
+      <section class="card login-card" aria-labelledby="login-heading">
+        <header class="login-header">
+          <h1 id="login-heading">Masuk ke TernakPro</h1>
+          <p>Gunakan akun Admin/Kasir atau Pemilik yang terdaftar.</p>
+        </header>
+
+        <div class="login-alert-wrap">
+          <div id="login-alert" class="alert alert-error" role="alert" aria-live="assertive" hidden>
+            <svg class="alert-icon" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
+              <path d="M128 24a104 104 0 1 0 104 104A104.11 104.11 0 0 0 128 24m0 192a88 88 0 1 1 88-88a88.1 88.1 0 0 1-88 88m-8-80V80a8 8 0 0 1 16 0v56a8 8 0 0 1-16 0m20 36a12 12 0 1 1-12-12a12 12 0 0 1 12 12"/>
+            </svg>
+            <span id="login-alert-text"></span>
+          </div>
+        </div>
+
+        <form id="login-form" method="post" novalidate>
+          <div class="form-group">
+            <label class="form-label" for="username">Username</label>
+            <input
+              type="text"
+              id="username"
+              name="username"
+              class="form-control"
+              autocomplete="username"
+              spellcheck="false"
+              autocapitalize="none"
+              autocorrect="off"
+              enterkeyhint="next"
+              placeholder="Masukkan username"
+              required
+              autofocus
+            >
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="password">Password</label>
+            <div class="password-field">
+              <input
+                type="password"
+                id="password"
+                name="password"
+                class="form-control"
+                autocomplete="current-password"
+                enterkeyhint="done"
+                placeholder="Masukkan password"
+                required
+              >
+              <button
+                type="button"
+                id="btn-toggle-password"
+                class="password-toggle"
+                aria-pressed="false"
+                aria-controls="password"
+              >
+                Tampilkan
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" id="btn-login-submit" class="btn btn-primary btn-full">
+            Masuk ke Sistem
+          </button>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <script src="assets/js/api.js" defer></script>
+  <script src="assets/js/login.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jenis &amp; Ras Lembu | TernakPro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap">
+  <link rel="stylesheet" href="assets/css/tokens.css">
+  <link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+  <div id="app-shell" class="app-shell">
+    <div id="page-content">
+      <div class="page-toolbar">
+        <div class="toolbar-filters">
+          <div class="filter-field filter-search">
+            <label class="form-label" for="filter-q">Cari Ras</label>
+            <div class="search-input-wrap">
+              <span id="icon-search-slot" aria-hidden="true"></span>
+              <input type="search" id="filter-q" class="form-control" placeholder="Kode atau nama ras...">
+            </div>
+          </div>
+          <div class="filter-field">
+            <label class="form-label" for="filter-status">Status</label>
+            <select id="filter-status" class="form-control">
+              <option value="semua">Semua Status</option>
+              <option value="1">Aktif</option>
+              <option value="0">Nonaktif</option>
+            </select>
+          </div>
+        </div>
+        <button type="button" id="btn-tambah-ras" class="btn btn-primary">
+          <span id="icon-plus-slot" aria-hidden="true"></span>
+          <span>Tambah Ras Lembu</span>
+        </button>
+      </div>
+
+      <section class="card" aria-labelledby="ras-table-heading">
+        <div class="summary-strip">
+          <strong id="ras-table-heading">Daftar Jenis &amp; Ras Lembu</strong>
+          <span id="ras-summary-info">Memuat informasi ambang stok...</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table data-table-responsive">
+            <thead>
+              <tr>
+                <th>Kode</th>
+                <th>Nama Ras &amp; Karakteristik</th>
+                <th>Kisaran Harga / Ekor</th>
+                <th>Acuan / Kg</th>
+                <th>Ambang Stok</th>
+                <th>Stok Tersedia</th>
+                <th>Status</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="ras-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <dialog id="ras-dialog" class="tp-dialog" aria-labelledby="ras-dialog-title">
+        <div class="tp-dialog-shell">
+          <div class="tp-dialog-header">
+            <h2 id="ras-dialog-title" class="tp-dialog-title">Tambah Ras Lembu</h2>
+            <button type="button" class="tp-dialog-close" data-dialog-close aria-label="Tutup form ras"></button>
+          </div>
+          <form id="ras-form" novalidate>
+            <div class="tp-dialog-body form-stack">
+              <div id="ras-form-alert" class="alert alert-error" role="alert" hidden>
+                <span id="ras-form-alert-text"></span>
+              </div>
+              <input type="hidden" id="ras-id" value="">
+
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label class="form-label" for="ras-kode">Kode Ras</label>
+                  <input type="text" id="ras-kode" class="form-control font-mono" maxlength="20" placeholder="Contoh: LIM" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="ras-nama">Nama Ras</label>
+                  <input type="text" id="ras-nama" class="form-control" maxlength="100" placeholder="Contoh: Limousin" required>
+                </div>
+              </div>
+
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label class="form-label" for="ras-harga-min">Harga Minimum / Ekor (Rp)</label>
+                  <input type="number" id="ras-harga-min" class="form-control tabular-nums" min="0" step="1000" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="ras-harga-max">Harga Maksimum / Ekor (Rp)</label>
+                  <input type="number" id="ras-harga-max" class="form-control tabular-nums" min="0" step="1000" required>
+                </div>
+              </div>
+
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label class="form-label" for="ras-harga-kg">Harga Acuan / Kg Bobot Hidup (Rp)</label>
+                  <input type="number" id="ras-harga-kg" class="form-control tabular-nums" min="1" step="500" required>
+                  <span class="form-hint">Dipakai untuk menghitung estimasi nilai pasar di laporan stok.</span>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="ras-ambang">Ambang Stok Minimal (Ekor)</label>
+                  <input type="number" id="ras-ambang" class="form-control tabular-nums" min="0" max="1000" step="1" placeholder="Kosongkan = ikut global">
+                  <span class="form-hint">Kosongkan untuk mengikuti ambang stok global.</span>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="ras-karakteristik">Karakteristik Dasar</label>
+                <textarea id="ras-karakteristik" class="form-control" rows="3" maxlength="1000" placeholder="Ciri fisik, keunggulan karkas, atau segmen pembeli"></textarea>
+              </div>
+            </div>
+            <div class="tp-dialog-footer">
+              <button type="button" class="btn btn-secondary" data-dialog-close>Batal</button>
+              <button type="submit" id="btn-simpan-ras" class="btn btn-primary">Simpan Data</button>
+            </div>
+          </form>
+        </div>
+      </dialog>
+    </div>
+  </div>
+
+  <script src="assets/js/api.js" defer></script>
+  <script src="assets/js/layout.js" defer></script>
+  <script src="assets/js/master-ras.js" defer></script>
+</body>
+</html>

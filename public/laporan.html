@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Laporan &amp; Analisis | TernakPro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap">
+  <link rel="stylesheet" href="assets/css/tokens.css">
+  <link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+  <div id="app-shell" class="app-shell">
+    <div id="page-content">
+      <div class="report-tabs no-print" role="tablist" aria-label="Jenis laporan pemilik">
+        <button type="button" class="report-tab" role="tab" data-jenis="stok" aria-selected="true">Stok &amp; Nilai Aset</button>
+        <button type="button" class="report-tab" role="tab" data-jenis="pembelian" aria-selected="false">Pembelian Ternak</button>
+        <button type="button" class="report-tab" role="tab" data-jenis="penjualan" aria-selected="false">Penjualan &amp; Booking</button>
+        <button type="button" class="report-tab" role="tab" data-jenis="pengeluaran" aria-selected="false">Pengeluaran Operasional</button>
+        <button type="button" class="report-tab" role="tab" data-jenis="keuangan" aria-selected="false">Keuangan &amp; Arus Kas</button>
+      </div>
+
+      <div class="page-toolbar no-print">
+        <div class="toolbar-filters" id="lap-filters-wrap"></div>
+        <div class="export-actions">
+          <button type="button" id="btn-export-pdf" class="btn btn-primary btn-sm">
+            <span id="icon-pdf-slot" aria-hidden="true"></span>
+            <span>Export PDF</span>
+          </button>
+          <button type="button" id="btn-export-excel" class="btn btn-tonal btn-sm">
+            <span id="icon-xls-slot" aria-hidden="true"></span>
+            <span>Export Excel</span>
+          </button>
+          <button type="button" id="btn-print-lap" class="btn btn-secondary btn-sm">
+            <span id="icon-print-slot" aria-hidden="true"></span>
+            <span>Cetak</span>
+          </button>
+        </div>
+      </div>
+
+      <section class="kpi-strip" id="lap-kpi-strip" aria-label="Ringkasan laporan"></section>
+
+      <div id="lap-content-area" class="form-stack"></div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.4/dist/jspdf.plugin.autotable.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
+  <script src="assets/js/api.js" defer></script>
+  <script src="assets/js/layout.js" defer></script>
+  <script src="assets/js/laporan.js" defer></script>
+</body>
+</html>

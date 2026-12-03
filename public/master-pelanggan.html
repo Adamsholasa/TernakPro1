@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pelanggan | TernakPro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap">
+  <link rel="stylesheet" href="assets/css/tokens.css">
+  <link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+  <div id="app-shell" class="app-shell">
+    <div id="page-content">
+      <div class="page-toolbar">
+        <div class="toolbar-filters">
+          <div class="filter-field filter-search">
+            <label class="form-label" for="filter-q">Cari Pelanggan</label>
+            <div class="search-input-wrap">
+              <span id="icon-search-slot" aria-hidden="true"></span>
+              <input type="search" id="filter-q" class="form-control" placeholder="Nama, kontak, atau alamat...">
+            </div>
+          </div>
+          <div class="filter-field">
+            <label class="form-label" for="filter-tipe">Tipe Pelanggan</label>
+            <select id="filter-tipe" class="form-control">
+              <option value="">Semua Tipe</option>
+              <option value="pedagang_daging">Pedagang Daging</option>
+              <option value="panitia_kurban">Panitia Kurban</option>
+              <option value="perorangan">Perorangan</option>
+            </select>
+          </div>
+          <div class="filter-field">
+            <label class="form-label" for="filter-status">Status</label>
+            <select id="filter-status" class="form-control">
+              <option value="semua">Semua Status</option>
+              <option value="1">Aktif</option>
+              <option value="0">Nonaktif</option>
+            </select>
+          </div>
+        </div>
+        <button type="button" id="btn-tambah-pelanggan" class="btn btn-primary">
+          <span id="icon-plus-slot" aria-hidden="true"></span>
+          <span>Tambah Pelanggan</span>
+        </button>
+      </div>
+
+      <section class="card" aria-labelledby="pelanggan-table-heading">
+        <div class="summary-strip">
+          <strong id="pelanggan-table-heading">Daftar Pelanggan</strong>
+          <span id="pelanggan-summary-info">Memuat data...</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table data-table-responsive">
+            <thead>
+              <tr>
+                <th>Nama Pelanggan</th>
+                <th>Tipe</th>
+                <th>Kontak</th>
+                <th>Alamat</th>
+                <th>Transaksi</th>
+                <th>Status</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="pelanggan-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <dialog id="pelanggan-dialog" class="tp-dialog" aria-labelledby="pelanggan-dialog-title">
+        <div class="tp-dialog-shell">
+          <div class="tp-dialog-header">
+            <h2 id="pelanggan-dialog-title" class="tp-dialog-title">Tambah Pelanggan</h2>
+            <button type="button" class="tp-dialog-close" data-dialog-close aria-label="Tutup form pelanggan"></button>
+          </div>
+          <form id="pelanggan-form" novalidate>
+            <div class="tp-dialog-body form-stack">
+              <div id="pelanggan-form-alert" class="alert alert-error" role="alert" hidden>
+                <span id="pelanggan-form-alert-text"></span>
+              </div>
+              <input type="hidden" id="pelanggan-id" value="">
+
+              <div class="form-group">
+                <label class="form-label" for="pelanggan-nama">Nama Pelanggan / Instansi</label>
+                <input type="text" id="pelanggan-nama" class="form-control" maxlength="120" required>
+              </div>
+
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label class="form-label" for="pelanggan-tipe">Tipe Pelanggan</label>
+                  <select id="pelanggan-tipe" class="form-control" required>
+                    <option value="perorangan">Perorangan</option>
+                    <option value="panitia_kurban">Panitia Kurban</option>
+                    <option value="pedagang_daging">Pedagang Daging</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="pelanggan-kontak">Nomor Kontak / HP</label>
+                  <input type="tel" id="pelanggan-kontak" class="form-control" maxlength="50" required>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="pelanggan-alamat">Alamat Lengkap</label>
+                <textarea id="pelanggan-alamat" class="form-control" rows="3" maxlength="500" required></textarea>
+              </div>
+            </div>
+            <div class="tp-dialog-footer">
+              <button type="button" class="btn btn-secondary" data-dialog-close>Batal</button>
+              <button type="submit" id="btn-simpan-pelanggan" class="btn btn-primary">Simpan Data</button>
+            </div>
+          </form>
+        </div>
+      </dialog>
+    </div>
+  </div>
+
+  <script src="assets/js/api.js" defer></script>
+  <script src="assets/js/layout.js" defer></script>
+  <script src="assets/js/master-pelanggan.js" defer></script>
+</body>
+</html>

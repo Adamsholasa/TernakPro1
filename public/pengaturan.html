@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pengaturan Sistem | TernakPro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap">
+  <link rel="stylesheet" href="assets/css/tokens.css">
+  <link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+  <div id="app-shell" class="app-shell">
+    <div id="page-content">
+      <section class="card settings-card" aria-labelledby="pengaturan-heading">
+        <div class="card-header">
+          <h2 id="pengaturan-heading" class="card-title">Pengaturan Global &amp; Identitas Usaha</h2>
+        </div>
+        <div class="card-body">
+          <div id="pengaturan-loading" class="page-loading" role="status" aria-live="polite">
+            <span class="btn-spinner" aria-hidden="true"></span>
+            <p>Memuat pengaturan sistem...</p>
+          </div>
+
+          <div id="pengaturan-alert" class="alert alert-error" role="alert" hidden style="margin-bottom: var(--space-4);">
+            <span id="pengaturan-alert-text"></span>
+          </div>
+
+          <form id="pengaturan-form" class="form-stack" hidden novalidate>
+            <div class="form-group">
+              <label class="form-label" for="set-ambang">Ambang Batas Stok Menipis Global (Ekor / Ras)</label>
+              <input type="number" id="set-ambang" class="form-control tabular-nums" min="0" max="1000" step="1" required>
+              <span class="form-hint">Dipakai pada peringatan dashboard untuk ras yang tidak mengatur ambang stok minimal secara khusus.</span>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="set-nama-usaha">Nama Usaha</label>
+              <input type="text" id="set-nama-usaha" class="form-control" maxlength="120" required>
+              <span class="form-hint">Ditampilkan sebagai kop pada nota pembelian, faktur penjualan, kwitansi, surat jalan, dan laporan.</span>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="set-telepon-usaha">Nomor Telepon Usaha</label>
+              <input type="tel" id="set-telepon-usaha" class="form-control" maxlength="50" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="set-alamat-usaha">Alamat Usaha</label>
+              <textarea id="set-alamat-usaha" class="form-control" rows="3" maxlength="255" required></textarea>
+            </div>
+
+            <div>
+              <button type="submit" id="btn-simpan-pengaturan" class="btn btn-primary">
+                Simpan Pengaturan
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script src="assets/js/api.js" defer></script>
+  <script src="assets/js/layout.js" defer></script>
+  <script src="assets/js/pengaturan.js" defer></script>
+</body>
+</html>

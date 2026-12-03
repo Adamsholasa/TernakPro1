@@ -54,7 +54,7 @@
         return;
       }
 
-      document.title = 'Surat Jalan ' + pj.no_surat_jalan + ' | TernakPro';
+      document.title = 'Surat Jalan ' + pj.no_surat_jalan + ' | Harahap Simataniari';
 
       var totalBobot = 0;
       var rowsHtml = items.map(function (it, idx) {

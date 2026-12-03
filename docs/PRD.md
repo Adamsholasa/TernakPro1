@@ -1,11 +1,11 @@
-# Product Requirements Document (PRD) — TernakPro
+# Product Requirements Document (PRD) — Harahap Simataniari
 **Usaha:** Peternakan Lembu Harahap Simataniari  
 **Sistem:** Sistem Informasi Pengelolaan Stok, Pembelian, Penjualan, Booking, dan Pengeluaran Operasional Ternak Lembu Berbasis Web
 
 ---
 
 ## 1. Ringkasan Produk & Tujuan
-TernakPro adalah aplikasi web operasional untuk mencatat inventaris ternak lembu **per ekor** (berbasis `ear_tag` unik), pembelian ternak masuk, penjualan tunai maupun *DP/booking* (terutama menjelang Idul Adha dan hajatan), pengeluaran biaya operasional peternakan, serta pelaporan keuangan dan aset bagi pemilik usaha.
+Harahap Simataniari adalah aplikasi web operasional untuk mencatat inventaris ternak lembu **per ekor** (berbasis `ear_tag` unik), pembelian ternak masuk, penjualan tunai maupun *DP/booking* (terutama menjelang Idul Adha dan hajatan), pengeluaran biaya operasional peternakan, serta pelaporan keuangan dan aset bagi pemilik usaha.
 
 ### Stack Teknologi Wajib
 - **Frontend:** HTML5, CSS3 (variabel CSS 3 lapis), JavaScript vanilla (`fetch()`), CDN opsional hanya untuk Chart.js, jsPDF + autoTable, dan SheetJS. Tanpa framework JS atau Tailwind.
@@ -30,7 +30,7 @@ TernakPro adalah aplikasi web operasional untuk mencatat inventaris ternak lembu
 ---
 
 ## 3. Arah Desain & Identitas Visual
-- **Identitas:** **TernakPro** — *Livestock Management System* untuk **Peternakan Lembu Harahap Simataniari** (logo resmi tersimpan di `public/assets/img/logo-harahap.jpg`).
+- **Identitas:** **Harahap Simataniari** — *Livestock Management System* untuk **Peternakan Lembu Harahap Simataniari** (logo resmi tersimpan di `public/assets/img/logo-harahap.jpg`).
 - **Gaya:** *Modern Minimalist ERP* — kombinasi **Minimalism** (utama), **Bento Grid** (khusus Dashboard), **Subtle Glassmorphism** (terbatas pada sticky topbar & backdrop dialog), serta konsistensi interaksi **Material You** (active navigation pill, tonal container, fokus jelas).
 - **Palet Warna (Terverifikasi WCAG AA):**
   - *Forest Green:* `#244C3A` (sidebar & aksi utama)
@@ -74,7 +74,7 @@ Pada Tahap 7 (Dashboard & Laporan):
 ## 5. Status Pelaksanaan Tahapan
 - **Tahap 1:** Skema 15 tabel & seed data (`database/schema.sql`, `database/seed.sql`) — *Selesai*
 - **Tahap 2:** Fondasi backend PDO, autentikasi, CSRF, rate limit, dan layout dasar — *Selesai*
-- **Tahap 3 & Prioritas 1:** Design System 3-layer TernakPro, logo Harahap, Topbar/Sidebar, serta CRUD 6 modul Master & Administrasi (`ras`, `kandang`, `pemasok`, `pelanggan`, `pengguna`, `pengaturan`) — *Selesai*
+- **Tahap 3 & Prioritas 1:** Design System 3-layer Harahap Simataniari, logo Harahap, Topbar/Sidebar, serta CRUD 6 modul Master & Administrasi (`ras`, `kandang`, `pemasok`, `pelanggan`, `pengguna`, `pengaturan`) — *Selesai*
 - **Tahap 4:** Pengelolaan Stok Ternak per individu (`ear_tag`), timbang bobot, pindah kandang, status karantina, dan kartu riwayat mutasi — *Selesai*
 - **Tahap 5:** Pembelian Ternak Masuk multi-ekor (harga `/kg` maupun `/ekor`), penomoran atomik `PB-YYYYMM-XXXX`, dan cetak Nota Pembelian A4 — *Selesai*
 - **Tahap 6:** Penjualan langsung lunas & DP/Booking, cicilan/pelunasan, penyerahan ternak, pembatalan booking dengan jejak DP + anti *double-selling* (`SELECT ... FOR UPDATE` & `is_aktif`), serta cetak Faktur, Kwitansi, dan Surat Jalan — *Selesai*

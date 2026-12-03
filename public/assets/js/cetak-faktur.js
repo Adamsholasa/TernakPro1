@@ -56,7 +56,7 @@
       var payments = res.data.pembayaran || [];
       var usaha = res.data.usaha || {};
 
-      document.title = 'Faktur ' + pj.no_faktur + ' | TernakPro';
+      document.title = 'Faktur ' + pj.no_faktur + ' | Harahap Simataniari';
 
       var rowsHtml = items.map(function (it, idx) {
         var jk = it.jenis_kelamin === 'jantan' ? 'Jantan' : 'Betina';

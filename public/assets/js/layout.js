@@ -1,5 +1,5 @@
 /**
- * Layout utama bersama TernakPro (sidebar Forest Green sesuai peran,
+ * Layout utama bersama Harahap Simataniari (sidebar Forest Green sesuai peran,
  * logo resmi Peternakan Lembu Harahap, topbar glassmorphism dengan pencarian cepat,
  * drawer mobile responsif, dialog konfirmasi, dan pembantu tabel).
  */
@@ -343,8 +343,8 @@
                 '<img class="brand-logo-img" src="' + esc(logoSrc) + '" alt="Logo Peternakan Lembu Harahap Simataniari" width="42" height="42">' +
               '</span>' +
               '<div>' +
-                '<div class="brand-name">TernakPro</div>' +
-                '<div class="brand-sub">Peternakan Harahap</div>' +
+                '<div class="brand-name">Harahap Simataniari</div>' +
+                '<div class="brand-sub">Peternakan Lembu</div>' +
               '</div>' +
             '</div>' +
             '<button type="button" class="sidebar-close-btn" id="sidebar-close-btn" aria-label="Tutup menu navigasi">' +

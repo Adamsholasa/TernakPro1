@@ -1,4 +1,4 @@
-# TernakPro — Livestock Management System
+# Harahap Simataniari — Livestock Management System
 
 Sistem Informasi Pengelolaan Stok, Pembelian, Penjualan, Booking, dan Pengeluaran Operasional Ternak Lembu Berbasis Web untuk **Peternakan Lembu Harahap Simataniari**.
 

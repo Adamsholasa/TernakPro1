@@ -68,7 +68,7 @@
       var ternak = res.data.ternak || [];
       var usaha = res.data.usaha || {};
 
-      document.title = 'Kwitansi ' + kw.no_kwitansi + ' | TernakPro';
+      document.title = 'Kwitansi ' + kw.no_kwitansi + ' | Harahap Simataniari';
 
       var daftarTag = ternak.map(function (t) {
         return t.ear_tag + ' (' + t.nama_ras + ')';

@@ -34,7 +34,7 @@
       var items = res.data.items || [];
       var usaha = res.data.usaha || {};
 
-      document.title = 'Nota ' + pb.no_nota + ' | TernakPro';
+      document.title = 'Nota ' + pb.no_nota + ' | Harahap Simataniari';
 
       var rowsHtml = items.map(function (it, idx) {
         var jk = it.jenis_kelamin === 'jantan' ? 'Jantan' : 'Betina';

@@ -11,6 +11,7 @@ Sistem Informasi Pengelolaan Stok, Pembelian, Penjualan, Booking, dan Pengeluara
 - `database/schema.sql`: 15 tabel inti inventaris per ekor, transaksi, mutasi, dan penomoran atomik (`nomor_urut`).
 - `database/seed.sql`: Data contoh awal (pengguna, pengaturan, ras, kandang, pemasok, pelanggan, 8 ekor lembu, pembelian, penjualan, dan booking).
 - `database/migrations/001_modul_pengeluaran.sql`: Migrasi aditif untuk tabel `kategori_pengeluaran` dan `pengeluaran`.
+- `database/migrations/002_kurban_dan_metode_pembelian.sql`: Migrasi aditif untuk penanda `untuk_kurban` pada `lembu` dan `metode_pembayaran` pada `pembelian`.
 - `config/`: Koneksi PDO (`database.php`), contoh konfigurasi (`config.example.php`), dan konfigurasi lokal (`config.local.php`, diabaikan Git).
 - `helpers/`: Respons JSON seragam (`response.php`), autentikasi/CSRF/rate-limit/peran (`auth.php`), validator (`validator.php`), dan penomoran transaksi anti-duplikat (`nomor.php`).
 - `api/`: 13 endpoint REST (`auth.php`, `ras.php`, `kandang.php`, `pemasok.php`, `pelanggan.php`, `pengguna.php`, `pengaturan.php`, `lembu.php`, `pembelian.php`, `penjualan.php`, `pengeluaran.php`, `dashboard.php`, `laporan.php`).
@@ -22,6 +23,7 @@ Sistem Informasi Pengelolaan Stok, Pembelian, Penjualan, Booking, dan Pengeluara
    - `database/schema.sql`
    - `database/seed.sql`
    - `database/migrations/001_modul_pengeluaran.sql`
+   - `database/migrations/002_kurban_dan_metode_pembelian.sql`
 3. Salin `config/config.example.php` menjadi `config/config.local.php`, lalu sesuaikan `db_host`, `db_port`, `db_name`, `db_user`, dan `db_pass`.
 4. Jalankan server lokal, misalnya:
    - Lewat Apache (`http://localhost/TernakPOS/public/login.html`), atau

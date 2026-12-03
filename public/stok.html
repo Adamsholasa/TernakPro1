@@ -22,7 +22,7 @@
         <div class="kpi-card">
           <span class="kpi-label">Tersedia Siap Jual</span>
           <span class="kpi-value" id="kpi-tersedia">-</span>
-          <span class="kpi-note">Siap dijual atau dibooking</span>
+          <span class="kpi-note" id="kpi-tersedia-note">Siap dijual atau dibooking</span>
         </div>
         <div class="kpi-card">
           <span class="kpi-label">Nilai Perolehan (Kandang)</span>
@@ -66,6 +66,14 @@
               <option value="booking">Booking</option>
               <option value="sakit_karantina">Sakit / Karantina</option>
               <option value="terjual">Terjual</option>
+            </select>
+          </div>
+          <div class="filter-field">
+            <label class="form-label" for="filter-kurban">Peruntukan</label>
+            <select id="filter-kurban" class="form-control">
+              <option value="">Semua Ternak</option>
+              <option value="1">Tersedia untuk Kurban</option>
+              <option value="0">Reguler (Non-Kurban)</option>
             </select>
           </div>
         </div>
@@ -220,6 +228,13 @@
                   <label class="form-label" for="sa-catatan">Catatan Kondisi</label>
                   <input type="text" id="sa-catatan" class="form-control" maxlength="500" placeholder="Opsional">
                 </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-check">
+                  <input type="checkbox" id="sa-kurban">
+                  <span>Tersedia untuk Kurban (tampilkan penanda kurban di katalog stok)</span>
+                </label>
               </div>
             </div>
             <div class="tp-dialog-footer">

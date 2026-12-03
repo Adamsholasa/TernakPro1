@@ -30,6 +30,7 @@
 
     var filterQ = document.getElementById('filter-q');
     var filterPemasok = document.getElementById('filter-pemasok');
+    var filterMetode = document.getElementById('filter-metode');
     var filterMulai = document.getElementById('filter-mulai');
     var filterSelesai = document.getElementById('filter-selesai');
     var btnTambah = document.getElementById('btn-tambah-pembelian');
@@ -62,6 +63,10 @@
     var masterRas = [];
     var masterKandang = [];
     var itemCounter = 0;
+
+    function labelMetodeBayar(metode) {
+      return metode === 'transfer' ? 'Transfer Bank' : 'Tunai';
+    }
 
     function setAlert(box, textEl, msg) {
       if (!msg) {
@@ -186,6 +191,12 @@
             '<label class="form-label" for="it-kdg-' + uid + '">Kandang Tujuan</label>' +
             '<select id="it-kdg-' + uid + '" data-field="kandang_tujuan_id" class="form-control" required>' + buatOpsiKandang() + '</select>' +
           '</div>' +
+        '</div>' +
+        '<div style="margin-top: var(--space-2);">' +
+          '<label class="form-check" for="it-kurban-' + uid + '">' +
+            '<input type="checkbox" id="it-kurban-' + uid + '" data-field="untuk_kurban">' +
+            '<span>Tersedia untuk Kurban</span>' +
+          '</label>' +
         '</div>';
 
       itemsContainer.appendChild(card);
@@ -204,7 +215,7 @@
 
     function renderRows() {
       if (daftarPembelian.length === 0) {
-        UI.renderTableState(tbody, 7, 'empty', 'Belum ada transaksi pembelian pada periode atau filter yang dipilih.');
+        UI.renderTableState(tbody, 8, 'empty', 'Belum ada transaksi pembelian pada periode atau filter yang dipilih.');
         return;
       }
 
@@ -219,6 +230,7 @@
             '</td>' +
             '<td class="tabular-nums" data-label="Jumlah">' + esc(pb.total_ekor) + ' ekor</td>' +
             '<td class="tabular-nums cell-primary" data-label="Total Harga">' + esc(API.formatRupiah(pb.total_harga)) + '</td>' +
+            '<td data-label="Metode">' + esc(labelMetodeBayar(pb.metode_pembayaran)) + '</td>' +
             '<td data-label="Petugas">' + esc(pb.nama_petugas) + '</td>' +
             '<td class="td-actions" data-label="Aksi">' +
               '<div class="table-actions">' +
@@ -236,10 +248,11 @@
     }
 
     async function muatData() {
-      UI.renderTableState(tbody, 7, 'loading', 'Memuat riwayat pembelian...');
+      UI.renderTableState(tbody, 8, 'loading', 'Memuat riwayat pembelian...');
       var params = new URLSearchParams();
       if (filterQ.value.trim()) params.set('q', filterQ.value.trim());
       if (filterPemasok.value) params.set('pemasok_id', filterPemasok.value);
+      if (filterMetode && filterMetode.value) params.set('metode_pembayaran', filterMetode.value);
       if (filterMulai.value) params.set('tanggal_mulai', filterMulai.value);
       if (filterSelesai.value) params.set('tanggal_selesai', filterSelesai.value);
 
@@ -250,7 +263,7 @@
         summaryInfo.textContent = daftarPembelian.length + ' transaksi ditampilkan';
         renderRows();
       } catch (err) {
-        UI.renderTableState(tbody, 7, 'error', err.message, muatData);
+        UI.renderTableState(tbody, 8, 'error', err.message, muatData);
       }
     }
 
@@ -277,6 +290,7 @@
         var info = [
           ['No. Nota', pb.no_nota],
           ['Tanggal Pembelian', pb.tanggal_pembelian],
+          ['Metode Pembayaran', labelMetodeBayar(pb.metode_pembayaran)],
           ['Petugas Pencatat', pb.nama_petugas],
           ['Pemasok', pb.nama_pemasok + ' (' + pb.kontak_pemasok + ')'],
           ['Total Ekor', pb.total_ekor + ' ekor'],
@@ -298,10 +312,14 @@
             ? API.formatRupiah(it.harga_satuan) + '/kg'
             : API.formatRupiah(it.harga_satuan) + '/ekor';
 
+          var kurbanBadge = Number(it.untuk_kurban) === 1
+            ? ' <span class="badge badge-kurban">Kurban</span>'
+            : '';
+
           return (
             '<tr>' +
               '<td class="cell-code font-mono cell-primary" data-label="Ear Tag">' + esc(it.ear_tag) + '</td>' +
-              '<td data-label="Ras &amp; Profil">' + esc(it.nama_ras) + ' (' + esc(jk) + ', ' + esc(it.umur_bulan) + ' bln)</td>' +
+              '<td data-label="Ras &amp; Profil">' + esc(it.nama_ras) + ' (' + esc(jk) + ', ' + esc(it.umur_bulan) + ' bln)' + kurbanBadge + '</td>' +
               '<td class="tabular-nums" data-label="Bobot Beli">' + esc(API.formatAngka(it.bobot_beli_kg)) + ' kg</td>' +
               '<td class="tabular-nums" data-label="Harga Satuan">' + esc(metodeLbl) + '</td>' +
               '<td data-label="Kandang Tujuan">' + esc(it.nama_kandang) + '</td>' +
@@ -322,6 +340,7 @@
       setAlert(pbAlert, pbAlertText, '');
       pbForm.reset();
       document.getElementById('pb-tanggal').value = tanggalHariIniLokal();
+      document.getElementById('pb-metode').value = 'tunai';
       itemsContainer.innerHTML = '';
       itemCounter = 0;
       var firstCard = tambahBarisEkor();
@@ -364,6 +383,7 @@
           metode_harga: card.querySelector('[data-field="metode_harga"]').value,
           harga_satuan: card.querySelector('[data-field="harga_satuan"]').value,
           kandang_tujuan_id: card.querySelector('[data-field="kandang_tujuan_id"]').value,
+          untuk_kurban: card.querySelector('[data-field="untuk_kurban"]').checked ? 1 : 0,
         };
       });
 
@@ -375,6 +395,7 @@
           body: {
             tanggal_pembelian: document.getElementById('pb-tanggal').value,
             pemasok_id: document.getElementById('pb-pemasok').value,
+            metode_pembayaran: document.getElementById('pb-metode').value,
             catatan: document.getElementById('pb-catatan').value.trim(),
             items: items,
           },
@@ -399,6 +420,9 @@
 
     filterQ.addEventListener('input', API.debounce(muatData, 250));
     filterPemasok.addEventListener('change', muatData);
+    if (filterMetode) {
+      filterMetode.addEventListener('change', muatData);
+    }
     filterMulai.addEventListener('change', muatData);
     filterSelesai.addEventListener('change', muatData);
 

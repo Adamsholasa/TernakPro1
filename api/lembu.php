@@ -9,6 +9,7 @@
  *       * update_bobot   -> Tambah pengukuran bobot baru (append-only ke riwayat_bobot)
  *       * pindah_kandang -> Pindah kandang dengan cek kapasitas & catat mutasi
  *       * ubah_status    -> Ubah status antara 'tersedia' <-> 'sakit_karantina' & catat mutasi
+ *       * ubah_kurban    -> Tandai / hapus penanda tersedia untuk kurban pada lembu non-terjual
  */
 
 define('TERNAKPOS_APP', true);
@@ -53,6 +54,9 @@ switch ($aksi) {
     case 'ubah_status':
         simpan_ubah_status($pdo, $body, $aktor['id']);
         break;
+    case 'ubah_kurban':
+        simpan_ubah_kurban($pdo, $body, $aktor['id']);
+        break;
     default:
         json_error('Aksi stok ternak tidak dikenal.', 404);
 }
@@ -62,10 +66,11 @@ switch ($aksi) {
  */
 function ambil_daftar_lembu(PDO $pdo): void
 {
-    $q         = bersihkan_teks($_GET['q'] ?? '');
-    $status    = bersihkan_teks($_GET['status'] ?? '');
-    $rasId     = isset($_GET['ras_id']) && $_GET['ras_id'] !== '' ? (int) $_GET['ras_id'] : null;
-    $kandangId = isset($_GET['kandang_id']) && $_GET['kandang_id'] !== '' ? (int) $_GET['kandang_id'] : null;
+    $q           = bersihkan_teks($_GET['q'] ?? '');
+    $status      = bersihkan_teks($_GET['status'] ?? '');
+    $rasId       = isset($_GET['ras_id']) && $_GET['ras_id'] !== '' ? (int) $_GET['ras_id'] : null;
+    $kandangId   = isset($_GET['kandang_id']) && $_GET['kandang_id'] !== '' ? (int) $_GET['kandang_id'] : null;
+    $untukKurban = isset($_GET['untuk_kurban']) ? trim((string) $_GET['untuk_kurban']) : '';
 
     $where  = [];
     $params = [];
@@ -96,6 +101,11 @@ function ambil_daftar_lembu(PDO $pdo): void
         $params[':kandang_id'] = $kandangId;
     }
 
+    if ($untukKurban === '1' || $untukKurban === '0') {
+        $where[]                 = 'l.untuk_kurban = :untuk_kurban';
+        $params[':untuk_kurban'] = (int) $untukKurban;
+    }
+
     $whereSql = $where ? ('WHERE ' . implode(' AND ', $where)) : '';
 
     $sql = "
@@ -122,6 +132,7 @@ function ambil_daftar_lembu(PDO $pdo): void
             pb.no_nota AS no_nota_pembelian,
             l.tanggal_masuk,
             l.status,
+            l.untuk_kurban,
             l.catatan,
             l.updated_at
         FROM lembu l
@@ -150,6 +161,7 @@ function ambil_daftar_lembu(PDO $pdo): void
         $row['harga_beli']           = (float) $row['harga_beli'];
         $row['harga_per_kg_acuan']   = (float) $row['harga_per_kg_acuan'];
         $row['estimasi_nilai_pasar'] = (float) $row['estimasi_nilai_pasar'];
+        $row['untuk_kurban']         = (int) ($row['untuk_kurban'] ?? 0);
     }
     unset($row);
 
@@ -161,6 +173,8 @@ function ambil_daftar_lembu(PDO $pdo): void
             SUM(CASE WHEN l.status = 'sakit_karantina' THEN 1 ELSE 0 END) AS sakit_karantina,
             SUM(CASE WHEN l.status = 'terjual' THEN 1 ELSE 0 END) AS terjual,
             SUM(CASE WHEN l.status <> 'terjual' THEN 1 ELSE 0 END) AS total_di_kandang,
+            SUM(CASE WHEN l.status = 'tersedia' AND l.untuk_kurban = 1 THEN 1 ELSE 0 END) AS kurban_tersedia,
+            SUM(CASE WHEN l.status <> 'terjual' AND l.untuk_kurban = 1 THEN 1 ELSE 0 END) AS kurban_di_kandang,
             COALESCE(SUM(CASE WHEN l.status <> 'terjual' THEN l.harga_beli ELSE 0 END), 0) AS nilai_perolehan_kandang,
             COALESCE(SUM(CASE WHEN l.status <> 'terjual' THEN ROUND(l.bobot_terkini_kg * r.harga_per_kg_acuan, 2) ELSE 0 END), 0) AS estimasi_pasar_kandang
         FROM lembu l
@@ -176,6 +190,8 @@ function ambil_daftar_lembu(PDO $pdo): void
             'sakit_karantina'         => (int) ($ringkasan['sakit_karantina'] ?? 0),
             'terjual'                 => (int) ($ringkasan['terjual'] ?? 0),
             'total_di_kandang'        => (int) ($ringkasan['total_di_kandang'] ?? 0),
+            'kurban_tersedia'         => (int) ($ringkasan['kurban_tersedia'] ?? 0),
+            'kurban_di_kandang'       => (int) ($ringkasan['kurban_di_kandang'] ?? 0),
             'nilai_perolehan_kandang' => (float) ($ringkasan['nilai_perolehan_kandang'] ?? 0),
             'estimasi_pasar_kandang'  => (float) ($ringkasan['estimasi_pasar_kandang'] ?? 0),
         ],
@@ -227,6 +243,7 @@ function ambil_detail_lembu(PDO $pdo, int $id): void
     $lembu['harga_beli']           = (float) $lembu['harga_beli'];
     $lembu['harga_per_kg_acuan']   = (float) $lembu['harga_per_kg_acuan'];
     $lembu['estimasi_nilai_pasar'] = (float) $lembu['estimasi_nilai_pasar'];
+    $lembu['untuk_kurban']         = (int) ($lembu['untuk_kurban'] ?? 0);
 
     $stmtBobot = $pdo->prepare("
         SELECT
@@ -363,6 +380,7 @@ function simpan_stok_awal(PDO $pdo, array $body, int $petugasId): void
     $hargaBeli    = $body['harga_beli'] ?? null;
     $pemasokId    = $body['pemasok_id'] ?? null;
     $tanggalMasuk = bersihkan_teks($body['tanggal_masuk'] ?? date('Y-m-d'));
+    $untukKurban  = !empty($body['untuk_kurban']) && (string) $body['untuk_kurban'] !== '0' ? 1 : 0;
     $catatan      = bersihkan_teks($body['catatan'] ?? '');
 
     $errors = validasi_wajib([
@@ -454,10 +472,10 @@ function simpan_stok_awal(PDO $pdo, array $body, int $petugasId): void
         $stmtInsert = $pdo->prepare("
             INSERT INTO lembu (
                 ear_tag, ras_id, jenis_kelamin, umur_bulan, bobot_awal_kg, bobot_terkini_kg,
-                kandang_id, harga_beli, pemasok_id, pembelian_id, tanggal_masuk, status, catatan
+                kandang_id, harga_beli, pemasok_id, pembelian_id, tanggal_masuk, status, untuk_kurban, catatan
             ) VALUES (
                 :ear_tag, :ras_id, :jenis_kelamin, :umur_bulan, :bobot_awal, :bobot_terkini,
-                :kandang_id, :harga_beli, :pemasok_id, NULL, :tanggal_masuk, 'tersedia', :catatan
+                :kandang_id, :harga_beli, :pemasok_id, NULL, :tanggal_masuk, 'tersedia', :untuk_kurban, :catatan
             )
         ");
         $stmtInsert->execute([
@@ -471,6 +489,7 @@ function simpan_stok_awal(PDO $pdo, array $body, int $petugasId): void
             ':harga_beli'    => $hargaStr,
             ':pemasok_id'    => (int) $pemasokId,
             ':tanggal_masuk' => $tanggalMasuk,
+            ':untuk_kurban'  => $untukKurban,
             ':catatan'       => $catatan !== '' ? $catatan : null,
         ]);
 
@@ -782,6 +801,58 @@ function simpan_ubah_status(PDO $pdo, array $body, int $petugasId): void
         json_success("Status lembu {$lembu['ear_tag']} diubah menjadi {$labelStatus}.", [
             'lembu_id' => $lembuId,
             'status'   => $statusBaru,
+        ]);
+    } catch (DomainException $e) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        tangani_domain_error($e);
+    } catch (Throwable $e) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        throw $e;
+    }
+}
+
+/**
+ * Mengubah penanda tersedia untuk kurban pada individu lembu yang belum terjual.
+ */
+function simpan_ubah_kurban(PDO $pdo, array $body, int $petugasId): void
+{
+    $lembuId = ambil_id_wajib($body);
+    if (!array_key_exists('untuk_kurban', $body)) {
+        kirim_error_validasi(['untuk_kurban' => 'Status ketersediaan kurban wajib ditentukan.']);
+    }
+
+    $rawVal = $body['untuk_kurban'];
+    if (!in_array($rawVal, [0, 1, '0', '1', true, false], true)) {
+        kirim_error_validasi(['untuk_kurban' => 'Nilai ketersediaan kurban tidak valid.']);
+    }
+    $untukKurban = ($rawVal === 1 || $rawVal === '1' || $rawVal === true) ? 1 : 0;
+
+    $pdo->beginTransaction();
+    try {
+        $lembu = kunci_lembu($pdo, $lembuId);
+        if ($lembu['status'] === 'terjual') {
+            throw new DomainException('VALIDATION:Lembu yang sudah terjual tidak dapat diubah status kurbannya.');
+        }
+
+        $stmtUpdate = $pdo->prepare('UPDATE lembu SET untuk_kurban = :untuk_kurban WHERE id = :id');
+        $stmtUpdate->execute([
+            ':untuk_kurban' => $untukKurban,
+            ':id'           => $lembuId,
+        ]);
+
+        $pdo->commit();
+        $pesan = $untukKurban === 1
+            ? "Lembu {$lembu['ear_tag']} ditandai tersedia untuk kurban."
+            : "Tanda kurban pada lembu {$lembu['ear_tag']} berhasil dilepas.";
+
+        json_success($pesan, [
+            'lembu_id'     => $lembuId,
+            'untuk_kurban' => $untukKurban,
+            'petugas_id'   => $petugasId,
         ]);
     } catch (DomainException $e) {
         if ($pdo->inTransaction()) {

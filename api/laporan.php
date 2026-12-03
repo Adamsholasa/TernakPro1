@@ -62,9 +62,10 @@ switch ($jenis) {
  */
 function laporan_stok(PDO $pdo, array $usaha): void
 {
-    $status    = bersihkan_teks($_GET['status'] ?? '');
-    $rasId     = (int) ($_GET['ras_id'] ?? 0);
-    $kandangId = (int) ($_GET['kandang_id'] ?? 0);
+    $status      = bersihkan_teks($_GET['status'] ?? '');
+    $rasId       = (int) ($_GET['ras_id'] ?? 0);
+    $kandangId   = (int) ($_GET['kandang_id'] ?? 0);
+    $untukKurban = isset($_GET['untuk_kurban']) ? trim((string) $_GET['untuk_kurban']) : '';
 
     $statusValidKandang = ['tersedia', 'booking', 'sakit_karantina'];
     $where              = ["l.status <> 'terjual'"];
@@ -81,6 +82,10 @@ function laporan_stok(PDO $pdo, array $usaha): void
     if ($kandangId > 0) {
         $where[]               = 'l.kandang_id = :kandang_id';
         $params[':kandang_id'] = $kandangId;
+    }
+    if ($untukKurban === '1' || $untukKurban === '0') {
+        $where[]                 = 'l.untuk_kurban = :untuk_kurban';
+        $params[':untuk_kurban'] = (int) $untukKurban;
     }
 
     $whereSql = 'WHERE ' . implode(' AND ', $where);
@@ -99,7 +104,8 @@ function laporan_stok(PDO $pdo, array $usaha): void
             ROUND(l.bobot_terkini_kg * r.harga_per_kg_acuan, 2) AS estimasi_nilai_pasar,
             k.kode_kandang,
             k.nama_kandang,
-            l.status
+            l.status,
+            l.untuk_kurban
         FROM lembu l
         JOIN ras_lembu r ON r.id = l.ras_id
         JOIN kandang k ON k.id = l.kandang_id
@@ -115,6 +121,7 @@ function laporan_stok(PDO $pdo, array $usaha): void
         'sakit_karantina' => ['status' => 'sakit_karantina', 'label' => 'Sakit / Karantina', 'jumlah_ekor' => 0, 'nilai_perolehan' => 0.0, 'estimasi_pasar' => 0.0],
     ];
     $totalEkor       = 0;
+    $totalKurban     = 0;
     $totalPerolehan  = 0.0;
     $totalPasar      = 0.0;
 
@@ -125,8 +132,12 @@ function laporan_stok(PDO $pdo, array $usaha): void
         $it['harga_beli']           = (float) $it['harga_beli'];
         $it['harga_per_kg_acuan']   = (float) $it['harga_per_kg_acuan'];
         $it['estimasi_nilai_pasar'] = (float) $it['estimasi_nilai_pasar'];
+        $it['untuk_kurban']         = (int) ($it['untuk_kurban'] ?? 0);
 
         $totalEkor++;
+        if ($it['untuk_kurban'] === 1) {
+            $totalKurban++;
+        }
         $totalPerolehan += $it['harga_beli'];
         $totalPasar     += $it['estimasi_nilai_pasar'];
 
@@ -175,6 +186,7 @@ function laporan_stok(PDO $pdo, array $usaha): void
         'usaha'        => $usaha,
         'ringkasan'    => [
             'total_ekor'      => $totalEkor,
+            'total_kurban'    => $totalKurban,
             'nilai_perolehan' => round($totalPerolehan, 2),
             'estimasi_pasar'  => round($totalPasar, 2),
             'potensi_selisih' => round($totalPasar - $totalPerolehan, 2),
@@ -194,9 +206,10 @@ function laporan_stok(PDO $pdo, array $usaha): void
  */
 function laporan_pembelian(PDO $pdo, array $usaha): void
 {
-    $tglMulai   = bersihkan_teks($_GET['tanggal_mulai'] ?? '');
-    $tglSelesai = bersihkan_teks($_GET['tanggal_selesai'] ?? '');
-    $pemasokId  = (int) ($_GET['pemasok_id'] ?? 0);
+    $tglMulai         = bersihkan_teks($_GET['tanggal_mulai'] ?? '');
+    $tglSelesai       = bersihkan_teks($_GET['tanggal_selesai'] ?? '');
+    $pemasokId        = (int) ($_GET['pemasok_id'] ?? 0);
+    $metodePembayaran = strtolower(bersihkan_teks($_GET['metode_pembayaran'] ?? ''));
 
     $where  = [];
     $params = [];
@@ -213,6 +226,10 @@ function laporan_pembelian(PDO $pdo, array $usaha): void
         $where[]               = 'pb.pemasok_id = :pemasok_id';
         $params[':pemasok_id'] = $pemasokId;
     }
+    if (in_array($metodePembayaran, ['tunai', 'transfer'], true)) {
+        $where[]                      = 'pb.metode_pembayaran = :metode_pembayaran';
+        $params[':metode_pembayaran'] = $metodePembayaran;
+    }
 
     $whereSql = $where ? ('WHERE ' . implode(' AND ', $where)) : '';
 
@@ -224,6 +241,7 @@ function laporan_pembelian(PDO $pdo, array $usaha): void
             pm.nama_pemasok,
             pb.total_ekor,
             pb.total_harga,
+            pb.metode_pembayaran,
             u.nama_lengkap AS nama_petugas,
             pb.catatan
         FROM pembelian pb
@@ -235,14 +253,22 @@ function laporan_pembelian(PDO $pdo, array $usaha): void
     $stmt->execute($params);
     $items = $stmt->fetchAll();
 
-    $totalEkor  = 0;
-    $totalNilai = 0.0;
+    $totalEkor     = 0;
+    $totalNilai    = 0.0;
+    $totalTunai    = 0.0;
+    $totalTransfer = 0.0;
     foreach ($items as &$it) {
-        $it['id']          = (int) $it['id'];
-        $it['total_ekor']  = (int) $it['total_ekor'];
-        $it['total_harga'] = (float) $it['total_harga'];
-        $totalEkor        += $it['total_ekor'];
-        $totalNilai       += $it['total_harga'];
+        $it['id']                = (int) $it['id'];
+        $it['total_ekor']        = (int) $it['total_ekor'];
+        $it['total_harga']       = (float) $it['total_harga'];
+        $it['metode_pembayaran'] = (string) ($it['metode_pembayaran'] ?? 'tunai');
+        $totalEkor              += $it['total_ekor'];
+        $totalNilai             += $it['total_harga'];
+        if ($it['metode_pembayaran'] === 'transfer') {
+            $totalTransfer += $it['total_harga'];
+        } else {
+            $totalTunai += $it['total_harga'];
+        }
     }
     unset($it);
 
@@ -251,9 +277,11 @@ function laporan_pembelian(PDO $pdo, array $usaha): void
     json_success('Laporan pembelian berhasil dimuat.', [
         'usaha'     => $usaha,
         'ringkasan' => [
-            'jml_transaksi' => count($items),
-            'total_ekor'    => $totalEkor,
-            'total_nilai'   => round($totalNilai, 2),
+            'jml_transaksi'  => count($items),
+            'total_ekor'     => $totalEkor,
+            'total_nilai'    => round($totalNilai, 2),
+            'total_tunai'    => round($totalTunai, 2),
+            'total_transfer' => round($totalTransfer, 2),
         ],
         'items'       => $items,
         'opsi_filter' => [
@@ -496,6 +524,8 @@ function laporan_keuangan(PDO $pdo, array $usaha): void
     // Pengeluaran pembelian ternak
     $stmtPb = $pdo->prepare("
         SELECT COALESCE(SUM(total_harga), 0) AS total_pembelian,
+               COALESCE(SUM(CASE WHEN metode_pembayaran = 'tunai' THEN total_harga ELSE 0 END), 0) AS pembelian_tunai,
+               COALESCE(SUM(CASE WHEN metode_pembayaran = 'transfer' THEN total_harga ELSE 0 END), 0) AS pembelian_transfer,
                COALESCE(SUM(total_ekor), 0) AS ekor_beli
         FROM pembelian
         WHERE tanggal_pembelian BETWEEN :m AND :s
@@ -560,6 +590,8 @@ function laporan_keuangan(PDO $pdo, array $usaha): void
             'masuk_dp'                => (float) ($kas['masuk_dp'] ?? 0),
             'masuk_pelunasan'         => (float) ($kas['masuk_pelunasan'] ?? 0),
             'total_pembelian'         => $totalPembelian,
+            'pembelian_tunai'         => (float) ($pb['pembelian_tunai'] ?? 0),
+            'pembelian_transfer'      => (float) ($pb['pembelian_transfer'] ?? 0),
             'ekor_beli'               => (int) ($pb['ekor_beli'] ?? 0),
             'pengeluaran_operasional' => round($totalPengeluaranOp, 2),
             'arus_kas_bersih'         => $arusKasBersih,

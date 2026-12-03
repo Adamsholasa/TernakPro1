@@ -180,7 +180,7 @@
         var idStr = String(l.id);
         var isCurrent = String(selectedId) === idStr;
         if (used[idStr] && !isCurrent) return;
-        var label = l.ear_tag + ' - ' + l.nama_ras + ' (' + API.formatAngka(l.bobot_terkini_kg) + ' kg, ' + l.nama_kandang + ')';
+        var label = l.ear_tag + ' - ' + l.nama_ras + ' (' + API.formatAngka(l.bobot_terkini_kg) + ' kg, ' + l.nama_kandang + ')' + (Number(l.untuk_kurban) === 1 ? ' [Tersedia Kurban]' : '');
         opts += '<option value="' + esc(idStr) + '"' + (isCurrent ? ' selected' : '') + '>' + esc(label) + '</option>';
       });
       return opts;
@@ -230,6 +230,7 @@
               '<div class="breed-cell">' +
                 thumbHtml +
                 '<span class="tx-item-title">Lembu #' + (idx + 1) + (lembuObj ? ' · ' + esc(lembuObj.ear_tag) + ' (' + esc(lembuObj.nama_ras) + ')' : '') + '</span>' +
+                (lembuObj && Number(lembuObj.untuk_kurban) === 1 ? '<span class="badge badge-kurban">Tersedia untuk Kurban</span>' : '') +
               '</div>' +
               '<div style="display:flex; align-items:center; gap:var(--space-2);">' +
                 '<span class="tx-item-subtotal tabular-nums" data-row-subtotal>' + esc(API.formatRupiah(Number(row.harga_jual) || 0)) + '</span>' +

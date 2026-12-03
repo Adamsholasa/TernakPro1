@@ -323,6 +323,7 @@ $unggulanRows = $pdo->query("
         l.jenis_kelamin,
         l.umur_bulan,
         l.bobot_terkini_kg,
+        l.untuk_kurban,
         r.kode_ras,
         r.nama_ras,
         k.nama_kandang,
@@ -331,14 +332,15 @@ $unggulanRows = $pdo->query("
     JOIN ras_lembu r ON r.id = l.ras_id
     JOIN kandang k ON k.id = l.kandang_id
     WHERE l.status = 'tersedia'
-    ORDER BY l.bobot_terkini_kg DESC, l.id ASC
-    LIMIT 4
+    ORDER BY l.untuk_kurban DESC, l.bobot_terkini_kg DESC, l.id ASC
+    LIMIT 24
 ")->fetchAll();
 foreach ($unggulanRows as &$ur) {
     $ur['id']                   = (int) $ur['id'];
     $ur['umur_bulan']           = (int) $ur['umur_bulan'];
     $ur['bobot_terkini_kg']     = (float) $ur['bobot_terkini_kg'];
     $ur['estimasi_nilai_pasar'] = (float) $ur['estimasi_nilai_pasar'];
+    $ur['untuk_kurban']         = (int) ($ur['untuk_kurban'] ?? 0);
 }
 unset($ur);
 

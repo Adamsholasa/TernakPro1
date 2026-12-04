@@ -1,38 +1,40 @@
 /* ============================================================================
    Harahap Simataniari Design System Tokens (Arsitektur 3 Lapis: Primitive -> Semantic -> Component)
-   Arah Visual: Modern Minimalist ERP + Material You Tonal Hierarchy
-   Identitas  : Peternakan Lembu Harahap Simataniari (Forest & Sage Natural Palette)
-   Seluruh pasangan warna terverifikasi memenuhi WCAG AA.
+   Arah Visual : Glassmorphism (Primary) + Minimalism (Clarity) + Bento Grid + Material You
+   Identitas   : Peternakan Lembu Harahap Simataniari (Forest, Sage, Warm Off-White, Muted Amber)
+   Seluruh pasangan warna terverifikasi memenuhi WCAG AA (>= 4.5:1 teks normal, >= 3:1 teks besar).
    ============================================================================ */
 
 :root {
   /* --------------------------------------------------------------------------
      1. PRIMITIVE TOKENS (Nilai Mentah Terkalibrasi)
      -------------------------------------------------------------------------- */
-  --forest-950: #1a382a;
+  --forest-950: #183427;
   --forest-900: #244c3a;
+  --forest-800: #2f5e49;
   --sage-600: #477458;
+  --sage-400: #7da18b;
   --sage-200: #cfe0d6;
   --sage-100: #e9f0ec;
 
   --warm-offwhite: #f5f3ec;
   --surface-white: #ffffff;
-  --surface-tonal: #efece3;
-  --surface-subtle: #faf9f5;
+  --surface-tonal: #eae6dc;
+  --surface-subtle: #f8f6f0;
 
   --charcoal-900: #252b28;
-  --charcoal-600: #525b56;
-  --stone-border: #dfdbd0;
-  --control-border: #737973;
+  --charcoal-600: #49524d;
+  --stone-border: #d8d4c8;
+  --control-border: #6b726d;
 
   --amber-500: #d5a348;
   --amber-800: #7a5410;
   --amber-200: #eed59f;
   --amber-100: #fbf4e4;
 
-  --sidebar-ink: #ebf2ee;
-  --sidebar-muted: #c5d6cc;
-  --sidebar-divider: rgba(235, 242, 238, 0.14);
+  --sidebar-ink: #f1f6f3;
+  --sidebar-muted: #c8d9cf;
+  --sidebar-divider: rgba(241, 246, 243, 0.16);
 
   --red-800: #912018;
   --red-700: #b42318;
@@ -41,6 +43,26 @@
   --blue-800: #1e40af;
   --blue-200: #bfdbfe;
   --blue-50: #eff6ff;
+
+  /* Primitive Glass & Atmospheric Tokens */
+  --glass-blur-subtle: 10px;
+  --glass-blur-base: 14px;
+  --glass-blur-strong: 18px;
+  --glass-saturate: 135%;
+
+  --glass-white-68: rgba(255, 255, 255, 0.68);
+  --glass-white-78: rgba(255, 255, 255, 0.78);
+  --glass-white-88: rgba(255, 255, 255, 0.88);
+  --glass-white-94: rgba(255, 255, 255, 0.94);
+  --glass-warm-62: rgba(245, 243, 236, 0.62);
+  --glass-forest-90: rgba(26, 56, 42, 0.90);
+  --glass-forest-84: rgba(36, 76, 58, 0.84);
+
+  --glass-border-light: rgba(255, 255, 255, 0.72);
+  --glass-border-subtle: rgba(36, 76, 58, 0.14);
+  --glass-border-dark: rgba(255, 255, 255, 0.18);
+  --glass-specular: inset 0 1px 0 rgba(255, 255, 255, 0.86);
+  --glass-specular-dark: inset 0 1px 0 rgba(255, 255, 255, 0.16);
 
   /* Tipografi */
   --font-heading: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -54,7 +76,7 @@
   --text-md: 1rem;         /* 16px */
   --text-lg: 1.125rem;     /* 18px */
   --text-xl: 1.375rem;     /* 22px */
-  --text-2xl: 1.625rem;    /* 26px */
+  --text-2xl: 1.75rem;     /* 28px */
 
   /* Skala Spasi (Ritme 4px / 8px) */
   --space-1: 0.25rem;
@@ -68,8 +90,8 @@
 
   /* Skala Radius */
   --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
   --radius-pill: 999px;
 
   /* Ukuran Ikon Standar */
@@ -77,10 +99,12 @@
   --icon-md: 18px;
   --icon-lg: 20px;
 
-  /* Elevasi Tertahan (Restrained Shadows) */
-  --shadow-card: 0 1px 2px rgba(37, 43, 40, 0.05);
-  --shadow-dropdown: 0 8px 24px rgba(26, 56, 42, 0.12);
-  --shadow-overlay: 0 16px 36px rgba(26, 56, 42, 0.18);
+  /* Elevasi Glassmorphism (Soft Depth + Controlled Hairline Reflection) */
+  --shadow-card: 0 8px 26px -8px rgba(24, 52, 39, 0.10), 0 1px 2px rgba(24, 52, 39, 0.06);
+  --shadow-card-hover: 0 14px 32px -10px rgba(24, 52, 39, 0.15), 0 2px 6px rgba(24, 52, 39, 0.07);
+  --shadow-dropdown: 0 16px 36px -8px rgba(24, 52, 39, 0.16), 0 2px 6px rgba(24, 52, 39, 0.06);
+  --shadow-overlay: 0 24px 48px -12px rgba(24, 52, 39, 0.24), 0 4px 12px rgba(24, 52, 39, 0.10);
+  --shadow-sidebar: 6px 0 28px -8px rgba(24, 52, 39, 0.18);
 
   /* Gerak Fungsional */
   --duration-fast: 150ms;
@@ -91,12 +115,20 @@
      2. SEMANTIC TOKENS
      -------------------------------------------------------------------------- */
   --color-bg-canvas: var(--warm-offwhite);
-  --color-bg-surface: var(--surface-white);
+  --color-bg-surface: var(--glass-white-88);
   --color-bg-tonal: var(--surface-tonal);
-  --color-bg-subtle: var(--surface-subtle);
+  --color-bg-subtle: rgba(248, 246, 240, 0.72);
   --color-bg-sidebar: var(--forest-900);
-  --color-bg-sidebar-hover: var(--forest-950);
-  --color-bg-topbar-glass: rgba(245, 243, 236, 0.88);
+  --color-bg-sidebar-hover: rgba(255, 255, 255, 0.10);
+  --color-bg-topbar-glass: rgba(245, 243, 236, 0.72);
+
+  /* Semantic Glass Layers */
+  --glass-bg: linear-gradient(155deg, rgba(255, 255, 255, 0.78) 0%, rgba(245, 243, 236, 0.58) 100%);
+  --glass-bg-elevated: linear-gradient(160deg, rgba(255, 255, 255, 0.95) 0%, rgba(248, 248, 244, 0.91) 100%);
+  --glass-bg-readable: linear-gradient(160deg, rgba(255, 255, 255, 0.92) 0%, rgba(250, 249, 245, 0.86) 100%);
+  --glass-bg-sidebar: linear-gradient(180deg, rgba(24, 52, 39, 0.93) 0%, rgba(36, 76, 58, 0.86) 56%, rgba(24, 52, 39, 0.94) 100%);
+  --glass-border: var(--glass-border-light);
+  --glass-ring: 0 0 0 1px var(--glass-border-subtle);
 
   --color-text-primary: var(--charcoal-900);
   --color-text-secondary: var(--charcoal-600);
@@ -106,18 +138,18 @@
 
   --color-primary: var(--forest-900);
   --color-primary-hover: var(--forest-950);
-  --color-primary-soft: var(--sage-100);
+  --color-primary-soft: rgba(233, 240, 236, 0.86);
   --color-primary-border: var(--sage-200);
   --color-secondary: var(--sage-600);
 
   --color-accent: var(--amber-500);
   --color-accent-ink: var(--amber-800);
-  --color-accent-soft: var(--amber-100);
+  --color-accent-soft: rgba(251, 244, 228, 0.88);
   --color-accent-border: var(--amber-200);
 
-  --color-border: var(--stone-border);
+  --color-border: rgba(36, 76, 58, 0.14);
   --color-border-strong: var(--control-border);
-  --color-divider: #eae6dc;
+  --color-divider: rgba(36, 76, 58, 0.10);
   --color-focus-ring: var(--amber-800);
 
   --color-success-text: var(--forest-900);
@@ -141,18 +173,18 @@
      3. COMPONENT TOKENS
      -------------------------------------------------------------------------- */
   --sidebar-width: 268px;
-  --topbar-height: 68px;
+  --topbar-height: 70px;
 
   --btn-min-height: 44px;
   --btn-radius: var(--radius-md);
 
   --input-min-height: 44px;
   --input-radius: var(--radius-sm);
-  --input-bg: var(--color-bg-surface);
+  --input-bg: rgba(255, 255, 255, 0.94);
   --input-border: var(--color-border-strong);
 
-  --card-bg: var(--color-bg-surface);
-  --card-border: var(--color-border);
+  --card-bg: var(--glass-bg);
+  --card-border: var(--glass-border-light);
   --card-radius: var(--radius-lg);
   --card-shadow: var(--shadow-card);
 }

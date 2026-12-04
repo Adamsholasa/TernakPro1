@@ -26,6 +26,14 @@
 
     document.getElementById('icon-search-slot').innerHTML = Layout.ICONS.search;
     document.getElementById('icon-plus-slot').innerHTML = Layout.ICONS.plus;
+    var pgk1 = document.getElementById('pg-kpi-icon-1');
+    var pgk2 = document.getElementById('pg-kpi-icon-2');
+    var pgk3 = document.getElementById('pg-kpi-icon-3');
+    var pgk4 = document.getElementById('pg-kpi-icon-4');
+    if (pgk1) pgk1.innerHTML = Layout.ICONS.wallet;
+    if (pgk2) pgk2.innerHTML = Layout.ICONS.calendar;
+    if (pgk3) pgk3.innerHTML = Layout.ICONS.fileText;
+    if (pgk4) pgk4.innerHTML = Layout.ICONS.xCircle;
     document.querySelectorAll('.tp-dialog-close').forEach(function (b) {
       b.innerHTML = Layout.ICONS.x;
     });
@@ -168,7 +176,7 @@
               '<div class="td-meta">' + esc(pg.metode_pembayaran === 'transfer' ? 'Transfer Bank' : 'Tunai') + '</div>' +
             '</td>' +
             '<td data-label="Status">' + statusBadge + '</td>' +
-            '<td data-label="Aksi" class="td-actions"><div class="action-row">' + aksiHtml + '</div></td>' +
+            '<td data-label="Aksi" class="td-actions"><div class="table-actions">' + aksiHtml + '</div></td>' +
           '</tr>'
         );
       }).join('');

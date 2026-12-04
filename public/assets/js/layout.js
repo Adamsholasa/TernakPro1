@@ -95,7 +95,219 @@
     warning: '<svg width="18" height="18" viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor" d="M236.8 188.09L149.35 36.22a24.76 24.76 0 0 0-42.7 0L19.2 188.09a23.51 23.51 0 0 0 0 23.72A24.35 24.35 0 0 0 40.55 224h174.9a24.35 24.35 0 0 0 21.33-12.19a23.51 23.51 0 0 0 .02-23.72m-13.87 15.71a8.5 8.5 0 0 1-7.48 4.2H40.55a8.5 8.5 0 0 1-7.48-4.2a7.59 7.59 0 0 1 0-7.72l87.45-151.87a8.75 8.75 0 0 1 15 0l87.45 151.87a7.59 7.59 0 0 1-.04 7.72M120 144v-40a8 8 0 0 1 16 0v40a8 8 0 0 1-16 0m20 36a12 12 0 1 1-12-12a12 12 0 0 1 12 12"/></svg>',
     download: '<svg width="16" height="16" viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor" d="M224 144v64a8 8 0 0 1-8 8H40a8 8 0 0 1-8-8v-64a8 8 0 0 1 16 0v56h160v-56a8 8 0 0 1 16 0m-101.66 5.66a8 8 0 0 0 11.32 0l40-40a8 8 0 0 0-11.32-11.32L136 124.69V32a8 8 0 0 0-16 0v92.69L93.66 98.34a8 8 0 0 0-11.32 11.32Z"/></svg>',
     calendar: '<svg width="16" height="16" viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor" d="M208 32h-24v-8a8 8 0 0 0-16 0v8H88v-8a8 8 0 0 0-16 0v8H48a16 16 0 0 0-16 16v160a16 16 0 0 0 16 16h160a16 16 0 0 0 16-16V48a16 16 0 0 0-16-16M72 48v8a8 8 0 0 0 16 0v-8h80v8a8 8 0 0 0 16 0v-8h24v32H48V48Zm136 160H48V96h160z"/></svg>',
+    bell: '<svg width="20" height="20" viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor" d="M221.8 175.94C216.25 166.38 208 139.33 208 104a80 80 0 1 0-160 0c0 35.34-8.26 62.38-13.81 71.94A16 16 0 0 0 48 200h40.81a40 40 0 0 0 78.38 0H208a16 16 0 0 0 13.8-24.06M128 216a24 24 0 0 1-22.62-16h45.24A24 24 0 0 1 128 216m-80-32c7.7-13.24 16-43.92 16-80a64 64 0 1 1 128 0c0 36.05 8.28 66.73 16 80Z"/></svg>',
+    chevronDown: '<svg width="16" height="16" viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor" d="M213.66 101.66l-80 80a8 8 0 0 1-11.32 0l-80-80a8 8 0 0 1 11.32-11.32L128 164.69l74.34-74.35a8 8 0 0 1 11.32 11.32"/></svg>',
+    textSize: '<svg width="18" height="18" viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor" d="M224 184a8 8 0 0 1-8 8h-12.19a44 44 0 0 1-39.81-25.27A44 44 0 0 1 124 192c-22.06 0-40-16.15-40-36s17.94-36 40-36a43.4 43.4 0 0 1 28 10.17V128a24 24 0 0 0-44.71-12a8 8 0 1 1-13.86-8A40 40 0 0 1 168 128v40a28 28 0 0 0 28 28h20a8 8 0 0 1 8 8m-72-28a20 20 0 0 0-20-20c-13.23 0-24 9-24 20s10.77 20 24 20s20-9 20-20M88.57 181.25l-44-112a8 8 0 0 0-14.9 0l-44 112a8 8 0 0 0 14.9 5.84L10.35 160h53.5l9.68 27.09a8 8 0 0 0 15-5.84M16.64 144L37.1 88.24L57.56 144Z"/></svg>',
   };
+
+  var notifState = {
+    items: null,
+    loading: false,
+    loaded: false,
+  };
+
+  function konversiPengingatKeNotif(pengingat, peran) {
+    var API = global.TernakAPI;
+    var hasil = [];
+    if (!pengingat) return hasil;
+    var bookingHref = peran === 'pemilik' ? 'laporan.html' : 'penjualan.html';
+
+    (pengingat.booking_segera || []).forEach(function (b) {
+      var telat = Number(b.selisih_hari) < 0;
+      var badge = telat
+        ? ('Lewat ' + Math.abs(Number(b.selisih_hari)) + ' hr')
+        : (Number(b.selisih_hari) === 0 ? 'Hari Ini' : b.selisih_hari + ' hr lagi');
+      hasil.push({
+        judul: 'Booking ' + b.no_faktur + ' (' + b.nama_pelanggan + ')',
+        deskripsi: b.total_ekor + ' ekor · Ambil: ' + b.tanggal_rencana_ambil + (b.sisa_pembayaran > 0 ? ' · Sisa ' + API.formatRupiah(b.sisa_pembayaran) : ' · Lunas'),
+        badge: badge,
+        badgeClass: telat ? 'badge-karantina' : 'badge-booking',
+        href: bookingHref,
+      });
+    });
+
+    (pengingat.stok_menipis || []).forEach(function (r) {
+      hasil.push({
+        judul: 'Stok Menipis: ' + r.nama_ras,
+        deskripsi: 'Tersedia ' + r.jml_tersedia + ' ekor (minimal ' + r.ambang_stok_minimal + ' ekor).',
+        badge: 'Menipis',
+        badgeClass: 'badge-booking',
+        href: 'stok.html',
+      });
+    });
+
+    (pengingat.karantina || []).forEach(function (k) {
+      hasil.push({
+        judul: 'Karantina: ' + k.ear_tag + ' (' + k.nama_ras + ')',
+        deskripsi: 'Kandang ' + k.nama_kandang + ' · Perlu pantauan kesehatan.',
+        badge: 'Karantina',
+        badgeClass: 'badge-karantina',
+        href: 'stok.html',
+      });
+    });
+
+    return hasil;
+  }
+
+  function renderNotifikasiPanel(items) {
+    var badgeEl = document.getElementById('topbar-notif-count');
+    var listEl = document.getElementById('topbar-notif-list');
+    var subEl = document.getElementById('topbar-notif-sub');
+    if (!listEl || !badgeEl) return;
+
+    var esc = global.TernakAPI.escapeHtml;
+    var daftar = Array.isArray(items) ? items : [];
+
+    if (daftar.length > 0) {
+      badgeEl.textContent = daftar.length > 9 ? '9+' : String(daftar.length);
+      badgeEl.hidden = false;
+      if (subEl) subEl.textContent = daftar.length + ' perlu perhatian';
+    } else {
+      badgeEl.textContent = '0';
+      badgeEl.hidden = true;
+      if (subEl) subEl.textContent = 'Semua terkendali';
+    }
+
+    if (!daftar.length) {
+      listEl.innerHTML =
+        '<li class="topbar-notif-item">' +
+          '<div>' +
+            '<strong>Operasional Terkendali</strong>' +
+            '<span>Belum ada stok menipis, karantina, atau booking mendesak.</span>' +
+          '</div>' +
+          '<span class="badge badge-aktif">Aman</span>' +
+        '</li>';
+      return;
+    }
+
+    listEl.innerHTML = daftar.slice(0, 8).map(function (it) {
+      var tagOpen = it.href ? '<a class="topbar-notif-item" href="' + esc(it.href) + '">' : '<div class="topbar-notif-item">';
+      var tagClose = it.href ? '</a>' : '</div>';
+      return (
+        '<li>' +
+          tagOpen +
+            '<div>' +
+              '<strong>' + esc(it.judul) + '</strong>' +
+              '<span>' + esc(it.deskripsi) + '</span>' +
+            '</div>' +
+            '<span class="badge ' + esc(it.badgeClass || 'badge-booking') + '">' + esc(it.badge || 'Info') + '</span>' +
+          tagClose +
+        '</li>'
+      );
+    }).join('');
+  }
+
+  function setNotifications(items) {
+    notifState.items = Array.isArray(items) ? items : [];
+    notifState.loaded = true;
+    renderNotifikasiPanel(notifState.items);
+  }
+
+  function pasangPanelNotifikasi(user) {
+    var btn = document.getElementById('btn-notif-bell');
+    var panel = document.getElementById('topbar-notif-panel');
+    var wrap = document.getElementById('topbar-notif-wrap');
+    var footLink = document.getElementById('topbar-notif-foot-link');
+    if (!btn || !panel || !wrap) return;
+
+    if (footLink) {
+      footLink.setAttribute('href', user && user.peran === 'pemilik' ? 'laporan.html' : 'stok.html');
+      footLink.textContent = user && user.peran === 'pemilik' ? 'Buka Laporan & Ringkasan' : 'Cek Stok & Booking';
+    }
+
+    if (notifState.items !== null) {
+      renderNotifikasiPanel(notifState.items);
+    }
+
+    async function muatNotifRingkas() {
+      if (notifState.loaded || notifState.loading) return;
+      notifState.loading = true;
+      try {
+        var res = await global.TernakAPI.request('/dashboard.php?periode=bulan_ini');
+        if (!notifState.loaded && res && res.data) {
+          setNotifications(konversiPengingatKeNotif(res.data.pengingat || {}, user && user.peran));
+        }
+      } catch (_err) {
+        // Jangan ganggu pengguna jika fetch latar belakang gagal
+      } finally {
+        notifState.loading = false;
+      }
+    }
+
+    function tutupPanel(kembalikanFokus) {
+      if (panel.hidden) return;
+      panel.hidden = true;
+      btn.setAttribute('aria-expanded', 'false');
+      if (kembalikanFokus) btn.focus();
+    }
+
+    btn.addEventListener('click', function () {
+      var akanBuka = panel.hidden;
+      if (akanBuka) {
+        var userMenu = document.getElementById('topbar-user-menu');
+        var userBtn = document.getElementById('btn-user-menu');
+        if (userMenu && !userMenu.hidden) {
+          userMenu.hidden = true;
+          if (userBtn) userBtn.setAttribute('aria-expanded', 'false');
+        }
+      }
+      panel.hidden = !akanBuka;
+      btn.setAttribute('aria-expanded', akanBuka ? 'true' : 'false');
+      if (akanBuka) {
+        muatNotifRingkas();
+      }
+    });
+
+    document.addEventListener('click', function (event) {
+      if (!panel.hidden && !wrap.contains(event.target)) {
+        tutupPanel(false);
+      }
+    });
+
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && !panel.hidden) {
+        tutupPanel(true);
+      }
+    });
+
+    // Muat hitungan notifikasi di latar belakang untuk halaman selain dashboard
+    global.setTimeout(function () {
+      if (!notifState.loaded) {
+        muatNotifRingkas();
+      }
+    }, 650);
+  }
+
+  var LARGE_TEXT_KEY_PREFIX = 'ternakpos_large_text_';
+
+  function keyPreferensiTeks(peran) {
+    return LARGE_TEXT_KEY_PREFIX + (peran || 'umum');
+  }
+
+  function bacaPreferensiTeksBesar(peran) {
+    try {
+      var raw = global.localStorage.getItem(keyPreferensiTeks(peran));
+      if (raw === '1') return true;
+      if (raw === '0') return false;
+    } catch (_e) {
+      // Abaikan bila localStorage tidak tersedia
+    }
+    return peran === 'pemilik';
+  }
+
+  function terapkanPreferensiTeks(user) {
+    var aktif = bacaPreferensiTeksBesar(user && user.peran);
+    document.body.classList.toggle('ui-large-text', aktif);
+    if (user && user.peran) {
+      document.body.classList.toggle('role-pemilik', user.peran === 'pemilik');
+      document.body.classList.toggle('role-admin_kasir', user.peran === 'admin_kasir');
+    }
+    var btn = document.getElementById('btn-text-scale');
+    if (btn) {
+      btn.setAttribute('aria-pressed', aktif ? 'true' : 'false');
+    }
+    return aktif;
+  }
 
   /**
    * Matriks menu sidebar sesuai peran yang disetujui:
@@ -106,18 +318,18 @@
     if (peran === 'pemilik') {
       return [
         {
-          grup: 'Pemantauan',
+          grup: 'Pemantauan Usaha',
           items: [
-            { id: 'dashboard', label: 'Dashboard', href: 'dashboard.html', icon: 'dashboard', ready: true, kataKunci: 'ringkasan omzet grafik' },
-            { id: 'stok', label: 'Monitoring Stok Ternak', href: 'stok.html', icon: 'clipboard', ready: true, kataKunci: 'lembu ear tag kandang bobot mutasi' },
-            { id: 'laporan', label: 'Laporan', href: 'laporan.html', icon: 'chart', ready: true, kataKunci: 'stok pembelian penjualan pengeluaran keuangan pdf excel' },
+            { id: 'dashboard', label: 'Ringkasan Hari Ini', href: 'dashboard.html', icon: 'dashboard', ready: true, kataKunci: 'dashboard ringkasan omzet grafik' },
+            { id: 'stok', label: 'Stok & Kondisi Sapi', href: 'stok.html', icon: 'clipboard', ready: true, kataKunci: 'monitoring stok lembu ear tag kandang bobot mutasi' },
+            { id: 'laporan', label: 'Laporan Keuangan & Stok', href: 'laporan.html', icon: 'chart', ready: true, kataKunci: 'laporan stok pembelian penjualan pengeluaran keuangan pdf excel' },
           ],
         },
         {
-          grup: 'Administrasi',
+          grup: 'Pengaturan',
           items: [
-            { id: 'pengguna', label: 'Manajemen Pengguna', href: 'pengguna.html', icon: 'users', ready: true, kataKunci: 'akun kasir pemilik hak akses' },
-            { id: 'pengaturan', label: 'Pengaturan Sistem', href: 'pengaturan.html', icon: 'settings', ready: true, kataKunci: 'ambang stok usaha kop' },
+            { id: 'pengguna', label: 'Akun Kasir & Pemilik', href: 'pengguna.html', icon: 'users', ready: true, kataKunci: 'manajemen pengguna akun kasir pemilik hak akses' },
+            { id: 'pengaturan', label: 'Info Usaha & Batas Stok', href: 'pengaturan.html', icon: 'settings', ready: true, kataKunci: 'pengaturan sistem ambang stok usaha kop' },
           ],
         },
       ];
@@ -125,25 +337,65 @@
 
     return [
       {
-        grup: 'Operasional Harian',
+        grup: 'Transaksi & Kandang',
         items: [
           { id: 'dashboard', label: 'Dashboard', href: 'dashboard.html', icon: 'dashboard', ready: true, kataKunci: 'ringkasan beranda' },
-          { id: 'stok', label: 'Katalog & Stok Ternak', href: 'stok.html', icon: 'clipboard', ready: true, kataKunci: 'stok lembu ear tag bobot mutasi foto' },
-          { id: 'pembelian', label: 'Pembelian Masuk', href: 'pembelian.html', icon: 'cartIn', ready: true, kataKunci: 'ternak masuk nota pembelian' },
-          { id: 'penjualan', label: 'Penjualan & Booking', href: 'penjualan.html', icon: 'cartOut', ready: true, kataKunci: 'dp pelunasan faktur kwitansi surat jalan' },
+          { id: 'penjualan', label: 'Beli Langsung & Booking', href: 'penjualan.html', icon: 'cartOut', ready: true, kataKunci: 'penjualan dp booking beli langsung pelunasan faktur kwitansi surat jalan' },
+          { id: 'stok', label: 'Stok & Kondisi Sapi', href: 'stok.html', icon: 'clipboard', ready: true, kataKunci: 'katalog stok lembu ear tag bobot mutasi foto' },
+          { id: 'pembelian', label: 'Pembelian Sapi Masuk', href: 'pembelian.html', icon: 'cartIn', ready: true, kataKunci: 'ternak masuk nota pembelian' },
           { id: 'pengeluaran', label: 'Biaya Operasional', href: 'pengeluaran.html', icon: 'wallet', ready: true, kataKunci: 'pengeluaran pakan obat kandang' },
         ],
       },
       {
-        grup: 'Data Referensi',
+        grup: 'Data Master',
         items: [
           { id: 'ras', label: 'Jenis & Ras Sapi', href: 'master-ras.html', icon: 'tag', ready: true, kataKunci: 'limousin simental brahman bali po harga' },
           { id: 'kandang', label: 'Kandang / Blok', href: 'master-kandang.html', icon: 'home', ready: true, kataKunci: 'lokasi kapasitas karantina' },
           { id: 'pemasok', label: 'Pemasok', href: 'master-pemasok.html', icon: 'truck', ready: true, kataKunci: 'peternak mitra supplier' },
-          { id: 'pelanggan', label: 'Pelanggan', href: 'master-pelanggan.html', icon: 'users', ready: true, kataKunci: 'pembeli kurban pedagang daging' },
+          { id: 'pelanggan', label: 'Pelanggan / Pembeli', href: 'master-pelanggan.html', icon: 'users', ready: true, kataKunci: 'pembeli kurban pedagang daging' },
         ],
       },
     ];
+  }
+
+  function pasangMenuAkun() {
+    var wrap = document.getElementById('topbar-user-wrap');
+    var btn = document.getElementById('btn-user-menu');
+    var menu = document.getElementById('topbar-user-menu');
+    if (!wrap || !btn || !menu) return;
+
+    function tutupMenu(kembalikanFokus) {
+      if (menu.hidden) return;
+      menu.hidden = true;
+      btn.setAttribute('aria-expanded', 'false');
+      if (kembalikanFokus) btn.focus();
+    }
+
+    btn.addEventListener('click', function () {
+      var akanBuka = menu.hidden;
+      if (akanBuka) {
+        var notifPanel = document.getElementById('topbar-notif-panel');
+        var notifBtn = document.getElementById('btn-notif-bell');
+        if (notifPanel && !notifPanel.hidden) {
+          notifPanel.hidden = true;
+          if (notifBtn) notifBtn.setAttribute('aria-expanded', 'false');
+        }
+      }
+      menu.hidden = !akanBuka;
+      btn.setAttribute('aria-expanded', akanBuka ? 'true' : 'false');
+    });
+
+    document.addEventListener('click', function (event) {
+      if (!menu.hidden && !wrap.contains(event.target)) {
+        tutupMenu(false);
+      }
+    });
+
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && !menu.hidden) {
+        tutupMenu(true);
+      }
+    });
   }
 
   function buatInisial(nama) {
@@ -376,25 +628,12 @@
         '<nav class="sidebar-nav" aria-label="Menu aplikasi">' +
           renderNavHtml(user, activeMenu) +
         '</nav>' +
-        '<div class="sidebar-promo">' +
-          '<img src="' + esc(global.TernakAPI.PUBLIC_BASE) + '/assets/img/ras/limousin.jpg" alt="Ternak Sapi Potong" class="sidebar-promo-img">' +
-          '<div class="sidebar-promo-caption">' +
-            '<strong>Kelola Lebih Mudah</strong>' +
-            '<span>Stok &amp; transaksi terpantau</span>' +
-          '</div>' +
-        '</div>' +
         '<div class="sidebar-footer">' +
-          '<div class="user-summary">' +
-            '<span class="user-avatar" aria-hidden="true">' + esc(inisial) + '</span>' +
-            '<div class="user-meta">' +
-              '<span class="user-name">' + esc(user.nama_lengkap) + '</span>' +
-              '<span class="user-role">' + esc(labelPeran) + '</span>' +
-            '</div>' +
+          '<div class="sidebar-brand-card">' +
+            '<span class="sidebar-brand-badge" aria-hidden="true">' + ICONS.home + '</span>' +
+            '<strong class="sidebar-brand-title">Peternakan Lembu Harahap Simataniari</strong>' +
+            '<span class="sidebar-brand-tagline">Bersama Membangun Peternakan Modern</span>' +
           '</div>' +
-          '<button type="button" class="btn-logout" id="btn-logout">' +
-            ICONS.logout +
-            '<span>Keluar</span>' +
-          '</button>' +
         '</div>' +
       '</aside>' +
       '<div class="app-workspace" id="app-workspace">' +
@@ -414,10 +653,55 @@
             '<div id="topbar-search-results" class="topbar-search-results" hidden></div>' +
           '</div>' +
           '<div class="topbar-right">' +
-            '<div class="topbar-user">' +
-              '<span class="topbar-user-avatar" aria-hidden="true">' + esc(inisial) + '</span>' +
-              '<span class="topbar-user-name">' + esc(user.nama_lengkap) + '</span>' +
-              '<span class="role-chip">' + esc(labelPeran) + '</span>' +
+            '<button type="button" class="topbar-text-toggle" id="btn-text-scale" aria-pressed="false" title="Perbesar ukuran huruf agar lebih mudah dibaca">' +
+              ICONS.textSize +
+              '<span class="topbar-text-toggle-label">Teks Besar</span>' +
+            '</button>' +
+            '<div class="topbar-notif-wrap" id="topbar-notif-wrap">' +
+              '<button type="button" class="topbar-notif-btn" id="btn-notif-bell" aria-label="Pengingat dan notifikasi operasional" aria-expanded="false" aria-controls="topbar-notif-panel">' +
+                ICONS.bell +
+                '<span class="topbar-notif-badge" id="topbar-notif-count" hidden>0</span>' +
+              '</button>' +
+              '<div class="topbar-notif-panel" id="topbar-notif-panel" role="region" aria-label="Daftar pengingat operasional" hidden>' +
+                '<div class="topbar-notif-head">' +
+                  '<span>Pengingat Operasional</span>' +
+                  '<span class="td-meta" id="topbar-notif-sub">Memuat...</span>' +
+                '</div>' +
+                '<ul class="topbar-notif-list" id="topbar-notif-list">' +
+                  '<li class="topbar-notif-item"><div><strong>Memuat pengingat...</strong><span>Mengambil data stok dan booking terkini.</span></div></li>' +
+                '</ul>' +
+                '<div class="topbar-notif-foot">' +
+                  '<a class="btn btn-tonal btn-sm" id="topbar-notif-foot-link" href="stok.html">Lihat Stok &amp; Booking</a>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="topbar-user-wrap" id="topbar-user-wrap">' +
+              '<button type="button" class="topbar-user-btn" id="btn-user-menu" aria-haspopup="menu" aria-expanded="false" aria-controls="topbar-user-menu">' +
+                '<span class="topbar-user-avatar" aria-hidden="true">' + esc(inisial) + '</span>' +
+                '<span class="topbar-user-info">' +
+                  '<span class="topbar-user-name">' + esc(user.nama_lengkap) + '</span>' +
+                  '<span class="topbar-user-role">' + esc(labelPeran) + '</span>' +
+                '</span>' +
+                '<span class="topbar-user-chevron" aria-hidden="true">' + ICONS.chevronDown + '</span>' +
+              '</button>' +
+              '<div class="topbar-user-menu" id="topbar-user-menu" role="menu" aria-label="Menu akun pengguna" hidden>' +
+                '<div class="topbar-user-menu-head">' +
+                  '<strong>' + esc(user.nama_lengkap) + '</strong>' +
+                  '<span>' + esc(labelPeran) + (user.username ? ' · @' + esc(user.username) : '') + '</span>' +
+                '</div>' +
+                '<div class="topbar-user-menu-body">' +
+                  (user.peran === 'pemilik'
+                    ? '<a class="topbar-user-menu-item" role="menuitem" href="pengaturan.html">' + ICONS.settings + '<span>Info Usaha &amp; Batas Stok</span></a>' +
+                      '<a class="topbar-user-menu-item" role="menuitem" href="pengguna.html">' + ICONS.users + '<span>Akun Kasir &amp; Pemilik</span></a>'
+                    : '<a class="topbar-user-menu-item" role="menuitem" href="dashboard.html">' + ICONS.dashboard + '<span>Ringkasan Dashboard</span></a>') +
+                '</div>' +
+                '<div class="topbar-user-menu-foot">' +
+                  '<button type="button" class="topbar-user-menu-item is-danger" role="menuitem" id="btn-logout">' +
+                    ICONS.logout +
+                    '<span>Keluar dari Aplikasi</span>' +
+                  '</button>' +
+                '</div>' +
+              '</div>' +
             '</div>' +
           '</div>' +
         '</header>' +
@@ -439,6 +723,7 @@
     }
 
     pulihkanScrollSidebar();
+    terapkanPreferensiTeks(user);
   }
 
   function ikatInteraksiShell(user) {
@@ -465,6 +750,22 @@
     );
 
     pasangQuickSearch(user);
+    pasangPanelNotifikasi(user);
+    pasangMenuAkun();
+
+    var btnTextScale = document.getElementById('btn-text-scale');
+    if (btnTextScale) {
+      btnTextScale.addEventListener('click', function () {
+        var sekarang = document.body.classList.contains('ui-large-text');
+        var baru = !sekarang;
+        try {
+          global.localStorage.setItem(keyPreferensiTeks(user && user.peran), baru ? '1' : '0');
+        } catch (_e) {
+          // Abaikan bila storage tidak tersedia
+        }
+        terapkanPreferensiTeks(user);
+      });
+    }
 
     var btnLogout = document.getElementById('btn-logout');
     if (btnLogout) {
@@ -701,5 +1002,7 @@
     bindDialog: bindDialog,
     openDialog: openDialog,
     confirmDialog: confirmDialog,
+    setNotifications: setNotifications,
+    konversiPengingatKeNotif: konversiPengingatKeNotif,
   };
 })(window);

@@ -32,25 +32,55 @@
 
       <div class="quick-actions-bar" id="dash-quick-actions" aria-label="Pintasan alur kerja utama"></div>
 
+      <section class="owner-brief-card" id="dash-auto-summary" aria-labelledby="dash-auto-summary-title">
+        <div class="owner-brief-head">
+          <h3 class="owner-brief-title" id="dash-auto-summary-title">Catatan Otomatis Kondisi Kandang &amp; Transaksi</h3>
+          <span class="td-meta" id="dash-auto-summary-time">Menghitung ringkasan...</span>
+        </div>
+        <ul class="owner-brief-list" id="dash-auto-summary-list">
+          <li>Memuat ringkasan otomatis dari data terkini...</li>
+        </ul>
+      </section>
+
       <section class="kpi-strip" aria-label="Metrik utama peternakan">
         <div class="kpi-card">
-          <span class="kpi-label">Total Ternak di Kandang</span>
-          <span class="kpi-value" id="kpi-total-kandang">-</span>
+          <div class="kpi-card-top">
+            <span class="kpi-icon-badge is-forest" id="dash-kpi-icon-1" aria-hidden="true"></span>
+            <div class="kpi-card-copy">
+              <span class="kpi-label">Total Ternak di Kandang</span>
+              <span class="kpi-value" id="kpi-total-kandang">-</span>
+            </div>
+          </div>
           <span class="kpi-note" id="kpi-stok-detail">-</span>
         </div>
         <div class="kpi-card">
-          <span class="kpi-label" id="kpi-card2-label">Pembelian Periode</span>
-          <span class="kpi-value" id="kpi-pembelian-ekor">-</span>
+          <div class="kpi-card-top">
+            <span class="kpi-icon-badge is-amber" id="dash-kpi-icon-2" aria-hidden="true"></span>
+            <div class="kpi-card-copy">
+              <span class="kpi-label" id="kpi-card2-label">Pembelian Periode</span>
+              <span class="kpi-value" id="kpi-pembelian-ekor">-</span>
+            </div>
+          </div>
           <span class="kpi-note" id="kpi-pembelian-nilai">-</span>
         </div>
         <div class="kpi-card">
-          <span class="kpi-label" id="kpi-card3-label">Penjualan &amp; Booking</span>
-          <span class="kpi-value" id="kpi-penjualan-ekor">-</span>
+          <div class="kpi-card-top">
+            <span class="kpi-icon-badge is-sage" id="dash-kpi-icon-3" aria-hidden="true"></span>
+            <div class="kpi-card-copy">
+              <span class="kpi-label" id="kpi-card3-label">Penjualan &amp; Booking</span>
+              <span class="kpi-value" id="kpi-penjualan-ekor">-</span>
+            </div>
+          </div>
           <span class="kpi-note" id="kpi-penjualan-nilai">-</span>
         </div>
         <div class="kpi-card">
-          <span class="kpi-label" id="kpi-card4-label">Uang Masuk Periode</span>
-          <span class="kpi-value" id="kpi-uang-masuk">-</span>
+          <div class="kpi-card-top">
+            <span class="kpi-icon-badge is-amber" id="dash-kpi-icon-4" aria-hidden="true"></span>
+            <div class="kpi-card-copy">
+              <span class="kpi-label" id="kpi-card4-label">Uang Masuk Periode</span>
+              <span class="kpi-value" id="kpi-uang-masuk">-</span>
+            </div>
+          </div>
           <span class="kpi-note" id="kpi-pengeluaran-note">-</span>
         </div>
       </section>
@@ -60,7 +90,7 @@
           <h3 class="bento-card-title" id="dash-gallery-heading">Contoh Stok Ternak Siap Jual</h3>
           <a class="btn btn-tonal btn-sm" href="stok.html">Lihat Semua Katalog &rarr;</a>
         </div>
-        <div class="cattle-marquee" id="dash-cattle-gallery" aria-label="Slider stok ternak siap jual"></div>
+        <div class="cattle-gallery-grid" id="dash-cattle-gallery" aria-label="Contoh sapi siap jual"></div>
       </section>
 
       <section class="bento-grid-main" aria-label="Visualisasi tren dan komposisi stok">
@@ -85,6 +115,7 @@
         <article class="card">
           <div class="bento-card-head">
             <h3 class="bento-card-title">
+              <span id="dash-ras-icon" aria-hidden="true"></span>
               <span>Stok Berdasarkan Ras</span>
             </h3>
             <a class="btn btn-tonal btn-sm" href="stok.html">Lihat Stok</a>
@@ -103,10 +134,16 @@
       </section>
 
       <section class="bento-grid-main" aria-label="Aktivitas terbaru dan pengingat operasional">
-        <article class="card">
+        <article class="card card-readable">
           <div class="bento-card-head">
-            <h3 class="bento-card-title">Transaksi Terbaru</h3>
-            <span class="td-meta" id="dash-trx-hint">Gabungan penjualan, pembelian &amp; pengeluaran</span>
+            <h3 class="bento-card-title">
+              <span id="dash-trx-icon" aria-hidden="true"></span>
+              <span>Transaksi Terbaru</span>
+            </h3>
+            <div class="bento-card-head-actions">
+              <span class="td-meta" id="dash-trx-hint">Penjualan, pembelian &amp; biaya</span>
+              <a class="btn btn-tonal btn-sm" id="dash-trx-all-link" href="penjualan.html">Lihat Semua &rarr;</a>
+            </div>
           </div>
           <div class="table-wrap">
             <table class="data-table data-table-responsive">
@@ -130,6 +167,7 @@
               <span id="dash-warn-icon" aria-hidden="true"></span>
               <span>Pengingat Penting</span>
             </h3>
+            <a class="btn btn-tonal btn-sm" id="dash-rem-all-link" href="stok.html">Lihat Semua &rarr;</a>
           </div>
           <ul class="reminder-list" id="dash-reminder-list"></ul>
           <div class="tips-banner" id="dash-tips">

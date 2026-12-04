@@ -363,7 +363,7 @@ function simpan_pembelian(PDO $pdo, array $body, int $petugasId): void
 
     $pdo->beginTransaction();
     try {
-        $stmtPem = $pdo->prepare('SELECT id, status_aktif FROM pemasok WHERE id = :id LIMIT 1');
+        $stmtPem = $pdo->prepare('SELECT id, nama_pemasok, status_aktif FROM pemasok WHERE id = :id LIMIT 1');
         $stmtPem->execute([':id' => (int) $pemasokId]);
         $pemasok = $stmtPem->fetch();
         if (!$pemasok || (int) $pemasok['status_aktif'] !== 1) {
@@ -408,6 +408,17 @@ function simpan_pembelian(PDO $pdo, array $body, int $petugasId): void
         }
 
         $noNota = buat_nomor_otomatis($pdo, 'PB', $tanggalPembelian);
+
+        if ($catatan === '') {
+            $tagList   = array_column($itemsSiap, 'ear_tag');
+            $metodeLbl = $metodePembayaran === 'transfer' ? 'Transfer Bank' : 'Tunai';
+            $totalFmt  = 'Rp' . number_format($totalHarga, 0, ',', '.');
+            $jmlEkor   = count($itemsSiap);
+            $catatan   = "Pembelian masuk ({$metodeLbl}) dari {$pemasok['nama_pemasok']}: {$jmlEkor} ekor (" . implode(', ', $tagList) . "), total {$totalFmt}.";
+            if (mb_strlen($catatan) > 1000) {
+                $catatan = mb_substr($catatan, 0, 997) . '...';
+            }
+        }
 
         $stmtHeader = $pdo->prepare('
             INSERT INTO pembelian (no_nota, tanggal_pembelian, pemasok_id, total_ekor, total_harga, metode_pembayaran, catatan, petugas_id)

@@ -15,23 +15,43 @@
     <div id="page-content">
       <section class="kpi-strip" aria-label="Ringkasan pembelian ternak">
         <div class="kpi-card">
-          <span class="kpi-label">Transaksi Pembelian</span>
-          <span class="kpi-value" id="pb-kpi-transaksi">-</span>
+          <div class="kpi-card-top">
+            <span class="kpi-icon-badge is-forest" id="pb-kpi-icon-1" aria-hidden="true"></span>
+            <div class="kpi-card-copy">
+              <span class="kpi-label">Transaksi Pembelian</span>
+              <span class="kpi-value" id="pb-kpi-transaksi">-</span>
+            </div>
+          </div>
           <span class="kpi-note">Sesuai filter yang aktif</span>
         </div>
         <div class="kpi-card">
-          <span class="kpi-label">Total Ternak Masuk</span>
-          <span class="kpi-value" id="pb-kpi-ekor">-</span>
+          <div class="kpi-card-top">
+            <span class="kpi-icon-badge is-sage" id="pb-kpi-icon-2" aria-hidden="true"></span>
+            <div class="kpi-card-copy">
+              <span class="kpi-label">Total Ternak Masuk</span>
+              <span class="kpi-value" id="pb-kpi-ekor">-</span>
+            </div>
+          </div>
           <span class="kpi-note">Otomatis masuk ke stok tersedia</span>
         </div>
         <div class="kpi-card">
-          <span class="kpi-label">Total Nilai Pembelian</span>
-          <span class="kpi-value" id="pb-kpi-nilai">-</span>
+          <div class="kpi-card-top">
+            <span class="kpi-icon-badge is-amber" id="pb-kpi-icon-3" aria-hidden="true"></span>
+            <div class="kpi-card-copy">
+              <span class="kpi-label">Total Nilai Pembelian</span>
+              <span class="kpi-value" id="pb-kpi-nilai">-</span>
+            </div>
+          </div>
           <span class="kpi-note">Akumulasi nilai perolehan</span>
         </div>
         <div class="kpi-card">
-          <span class="kpi-label">Rata-rata / Ekor</span>
-          <span class="kpi-value" id="pb-kpi-rata">-</span>
+          <div class="kpi-card-top">
+            <span class="kpi-icon-badge is-forest" id="pb-kpi-icon-4" aria-hidden="true"></span>
+            <div class="kpi-card-copy">
+              <span class="kpi-label">Rata-rata / Ekor</span>
+              <span class="kpi-value" id="pb-kpi-rata">-</span>
+            </div>
+          </div>
           <span class="kpi-note">Total nilai dibagi jumlah ekor</span>
         </div>
       </section>
@@ -74,7 +94,7 @@
         </button>
       </div>
 
-      <section class="card" aria-labelledby="pb-table-heading">
+      <section class="card card-readable" aria-labelledby="pb-table-heading">
         <div class="summary-strip">
           <strong id="pb-table-heading">Riwayat Pembelian Ternak Masuk</strong>
           <span id="pb-summary-info">Memuat data...</span>
@@ -131,8 +151,14 @@
                   </select>
                 </div>
                 <div class="form-group">
-                  <label class="form-label" for="pb-catatan">Catatan Pembelian</label>
-                  <input type="text" id="pb-catatan" class="form-control" maxlength="1000" placeholder="Opsional: nomor referensi transfer atau keterangan">
+                  <div class="auto-note-head">
+                    <label class="form-label" for="pb-catatan">Catatan Pembelian</label>
+                    <div class="auto-note-status">
+                      <span class="auto-note-tag" id="pb-catatan-badge">Otomatis terisi</span>
+                      <button type="button" id="btn-reset-catatan-pb" class="btn btn-ghost btn-sm">Isi Ulang</button>
+                    </div>
+                  </div>
+                  <input type="text" id="pb-catatan" class="form-control" maxlength="1000" placeholder="Ringkasan pembelian terisi otomatis...">
                 </div>
               </div>
 

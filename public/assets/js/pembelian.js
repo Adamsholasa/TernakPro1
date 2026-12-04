@@ -48,12 +48,25 @@
     document.getElementById('icon-search-slot').innerHTML = UI.ICONS.search;
     document.getElementById('icon-plus-slot').innerHTML = UI.ICONS.plus;
     document.getElementById('icon-plus-item-slot').innerHTML = UI.ICONS.plus;
+    var pbk1 = document.getElementById('pb-kpi-icon-1');
+    var pbk2 = document.getElementById('pb-kpi-icon-2');
+    var pbk3 = document.getElementById('pb-kpi-icon-3');
+    var pbk4 = document.getElementById('pb-kpi-icon-4');
+    if (pbk1) pbk1.innerHTML = UI.ICONS.fileText;
+    if (pbk2) pbk2.innerHTML = UI.ICONS.cartIn;
+    if (pbk3) pbk3.innerHTML = UI.ICONS.wallet;
+    if (pbk4) pbk4.innerHTML = UI.ICONS.scales;
 
     var pbForm = document.getElementById('pb-form');
     var pbAlert = document.getElementById('pb-form-alert');
     var pbAlertText = document.getElementById('pb-form-alert-text');
     var btnSimpan = document.getElementById('btn-simpan-pb');
     var btnTambahEkor = document.getElementById('btn-tambah-ekor');
+    var pbPemasok = document.getElementById('pb-pemasok');
+    var pbMetode = document.getElementById('pb-metode');
+    var pbCatatan = document.getElementById('pb-catatan');
+    var pbCatatanBadge = document.getElementById('pb-catatan-badge');
+    var btnResetCatatanPb = document.getElementById('btn-reset-catatan-pb');
     var itemsContainer = document.getElementById('pb-items-container');
     var liveEkor = document.getElementById('pb-live-ekor');
     var liveTotal = document.getElementById('pb-live-total');
@@ -63,6 +76,30 @@
     var masterRas = [];
     var masterKandang = [];
     var itemCounter = 0;
+    var catatanManualPb = false;
+
+    function susunCatatanOtomatisPembelian(total) {
+      var cards = Array.from(itemsContainer.querySelectorAll('.tx-item-card'));
+      var pemasokOpt = pbPemasok && pbPemasok.options[pbPemasok.selectedIndex];
+      var namaPemasok = pemasokOpt ? pemasokOpt.textContent : 'Pemasok';
+      var metodeLbl = labelMetodeBayar(pbMetode.value);
+      var daftarTags = cards.map(function (c) {
+        var t = c.querySelector('[data-field="ear_tag"]').value.trim().toUpperCase();
+        var rSel = c.querySelector('[data-field="ras_id"]');
+        var rTxt = rSel && rSel.options[rSel.selectedIndex] ? rSel.options[rSel.selectedIndex].textContent.split(' (')[0] : '';
+        return t ? (t + (rTxt ? ' ' + rTxt : '')) : '';
+      }).filter(Boolean);
+
+      return 'Pembelian masuk (' + metodeLbl + ') dari ' + namaPemasok + ': ' +
+        cards.length + ' ekor' + (daftarTags.length ? ' (' + daftarTags.join(', ') + ')' : '') +
+        ', total ' + API.formatRupiah(Math.round(total)) + '.';
+    }
+
+    function segarkanCatatanOtomatisPembelian(total) {
+      if (catatanManualPb || !pbCatatan) return;
+      pbCatatan.value = susunCatatanOtomatisPembelian(total);
+      if (pbCatatanBadge) pbCatatanBadge.textContent = 'Otomatis terisi';
+    }
 
     function labelMetodeBayar(metode) {
       return metode === 'transfer' ? 'Transfer Bank' : 'Tunai';
@@ -135,6 +172,7 @@
       });
       liveEkor.textContent = 'Total: ' + cards.length + ' Ekor';
       liveTotal.textContent = API.formatRupiah(Math.round(total));
+      segarkanCatatanOtomatisPembelian(total);
     }
 
     function tambahBarisEkor() {
@@ -339,6 +377,7 @@
     btnTambah.addEventListener('click', function () {
       setAlert(pbAlert, pbAlertText, '');
       pbForm.reset();
+      catatanManualPb = false;
       document.getElementById('pb-tanggal').value = tanggalHariIniLokal();
       document.getElementById('pb-metode').value = 'tunai';
       itemsContainer.innerHTML = '';
@@ -348,6 +387,23 @@
       var firstTag = firstCard.querySelector('[data-field="ear_tag"]');
       if (firstTag) firstTag.focus();
     });
+
+    if (pbPemasok) pbPemasok.addEventListener('change', perbaruiRingkasanForm);
+    if (pbMetode) pbMetode.addEventListener('change', perbaruiRingkasanForm);
+    if (pbCatatan) {
+      pbCatatan.addEventListener('input', function () {
+        catatanManualPb = pbCatatan.value.trim() !== '';
+        if (pbCatatanBadge) {
+          pbCatatanBadge.textContent = catatanManualPb ? 'Diedit manual' : 'Otomatis terisi';
+        }
+      });
+    }
+    if (btnResetCatatanPb) {
+      btnResetCatatanPb.addEventListener('click', function () {
+        catatanManualPb = false;
+        perbaruiRingkasanForm();
+      });
+    }
 
     btnTambahEkor.addEventListener('click', function () {
       var card = tambahBarisEkor();

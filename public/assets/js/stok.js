@@ -76,6 +76,14 @@
 
     document.getElementById('icon-search-slot').innerHTML = UI.ICONS.search;
     document.getElementById('icon-plus-slot').innerHTML = UI.ICONS.plus;
+    var sk1 = document.getElementById('stok-kpi-icon-1');
+    var sk2 = document.getElementById('stok-kpi-icon-2');
+    var sk3 = document.getElementById('stok-kpi-icon-3');
+    var sk4 = document.getElementById('stok-kpi-icon-4');
+    if (sk1) sk1.innerHTML = UI.ICONS.clipboard;
+    if (sk2) sk2.innerHTML = UI.ICONS.checkCircle;
+    if (sk3) sk3.innerHTML = UI.ICONS.tag;
+    if (sk4) sk4.innerHTML = UI.ICONS.wallet;
 
     if (bolehKelola) {
       btnTambahStokAwal.hidden = false;
@@ -212,6 +220,10 @@
         var btnTimbang = bolehKelola && item.status !== 'terjual'
           ? '<button type="button" class="btn btn-secondary btn-sm" data-action="bobot" data-id="' + item.id + '">' + UI.ICONS.scales + '<span>Timbang</span></button>'
           : '';
+        var btnJualCepat = bolehKelola && item.status === 'tersedia'
+          ? '<a class="btn btn-primary btn-sm" href="penjualan.html?mode=langsung&lembu_id=' + esc(item.id) + '">Beli Langsung</a>' +
+            '<a class="btn btn-tonal btn-sm" href="penjualan.html?mode=booking&lembu_id=' + esc(item.id) + '">Booking DP</a>'
+          : '';
 
         return (
           '<article class="cattle-card">' +
@@ -233,7 +245,8 @@
               '</div>' +
             '</div>' +
             '<div class="cattle-card-footer">' +
-              '<button type="button" class="btn btn-tonal btn-sm" data-action="detail" data-id="' + item.id + '">' + UI.ICONS.eye + '<span>' + (bolehKelola ? 'Detail &amp; Kelola' : 'Detail') + '</span></button>' +
+              btnJualCepat +
+              '<button type="button" class="btn btn-secondary btn-sm" data-action="detail" data-id="' + item.id + '">' + UI.ICONS.eye + '<span>' + (bolehKelola ? 'Detail' : 'Lihat Detail') + '</span></button>' +
               btnTimbang +
             '</div>' +
           '</article>'
@@ -258,8 +271,14 @@
           ? '+' + API.formatAngka(selisih) + ' kg sejak masuk'
           : (selisih < 0 ? API.formatAngka(selisih) + ' kg sejak masuk' : 'Bobot awal');
 
-        var aksiButtons =
-          '<button type="button" class="btn btn-tonal btn-sm" data-action="detail" data-id="' + item.id + '">' +
+        var aksiButtons = '';
+        if (bolehKelola && item.status === 'tersedia') {
+          aksiButtons +=
+            '<a class="btn btn-primary btn-sm" href="penjualan.html?mode=langsung&lembu_id=' + esc(item.id) + '">Beli Langsung</a>' +
+            '<a class="btn btn-tonal btn-sm" href="penjualan.html?mode=booking&lembu_id=' + esc(item.id) + '">Booking DP</a>';
+        }
+        aksiButtons +=
+          '<button type="button" class="btn btn-secondary btn-sm" data-action="detail" data-id="' + item.id + '">' +
             UI.ICONS.eye + '<span>Kartu Stok</span>' +
           '</button>';
 
@@ -363,7 +382,13 @@
 
         if (detailActionBar) {
           if (bolehKelola && l.status !== 'terjual') {
-            var htmlBar =
+            var htmlBar = '';
+            if (l.status === 'tersedia') {
+              htmlBar +=
+                '<a class="btn btn-primary btn-sm" href="penjualan.html?mode=langsung&lembu_id=' + esc(l.id) + '">Beli Langsung</a>' +
+                '<a class="btn btn-tonal btn-sm" href="penjualan.html?mode=booking&lembu_id=' + esc(l.id) + '">Booking (DP)</a>';
+            }
+            htmlBar +=
               '<button type="button" class="btn btn-secondary btn-sm" data-action="bobot" data-id="' + l.id + '">' + UI.ICONS.scales + '<span>Timbang Bobot</span></button>' +
               '<button type="button" class="btn btn-secondary btn-sm" data-action="pindah" data-id="' + l.id + '">' + UI.ICONS.arrows + '<span>Pindah Kandang</span></button>';
             if (l.status === 'tersedia' || l.status === 'sakit_karantina') {

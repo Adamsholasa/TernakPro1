@@ -160,6 +160,7 @@ function ambil_daftar_penjualan(PDO $pdo): void
             pj.sisa_pembayaran,
             pj.tanggal_rencana_ambil,
             pj.tanggal_diambil,
+            pj.catatan,
             pj.alasan_batal,
             u.nama_lengkap AS nama_petugas,
             (SELECT pp.id FROM pembayaran_penjualan pp WHERE pp.penjualan_id = pj.id ORDER BY pp.id DESC LIMIT 1) AS kwitansi_terakhir_id
@@ -191,6 +192,7 @@ function ambil_daftar_penjualan(PDO $pdo): void
             SUM(CASE WHEN status_transaksi = 'booking' THEN 1 ELSE 0 END) AS jml_booking,
             SUM(CASE WHEN status_transaksi = 'lunas_menunggu_ambil' THEN 1 ELSE 0 END) AS jml_siap_ambil,
             SUM(CASE WHEN status_transaksi = 'selesai' THEN 1 ELSE 0 END) AS jml_selesai,
+            SUM(CASE WHEN status_transaksi = 'dibatalkan' THEN 1 ELSE 0 END) AS jml_dibatalkan,
             COALESCE(SUM(CASE WHEN status_transaksi IN ('booking', 'lunas_menunggu_ambil') THEN sisa_pembayaran ELSE 0 END), 0) AS total_piutang_booking,
             COALESCE(SUM(CASE WHEN status_transaksi <> 'dibatalkan' THEN total_dibayar ELSE 0 END), 0) AS total_uang_masuk
         FROM penjualan
@@ -203,6 +205,7 @@ function ambil_daftar_penjualan(PDO $pdo): void
             'jml_booking'           => (int) ($sum['jml_booking'] ?? 0),
             'jml_siap_ambil'        => (int) ($sum['jml_siap_ambil'] ?? 0),
             'jml_selesai'           => (int) ($sum['jml_selesai'] ?? 0),
+            'jml_dibatalkan'        => (int) ($sum['jml_dibatalkan'] ?? 0),
             'total_piutang_booking' => (float) ($sum['total_piutang_booking'] ?? 0),
             'total_uang_masuk'      => (float) ($sum['total_uang_masuk'] ?? 0),
         ],
@@ -471,7 +474,7 @@ function simpan_penjualan_baru(PDO $pdo, array $body, int $petugasId): void
 
     $pdo->beginTransaction();
     try {
-        $stmtPel = $pdo->prepare('SELECT id, status_aktif FROM pelanggan WHERE id = :id LIMIT 1');
+        $stmtPel = $pdo->prepare('SELECT id, nama_pelanggan, status_aktif FROM pelanggan WHERE id = :id LIMIT 1');
         $stmtPel->execute([':id' => (int) $pelangganId]);
         $pelanggan = $stmtPel->fetch();
         if (!$pelanggan || (int) $pelanggan['status_aktif'] !== 1) {
@@ -534,6 +537,30 @@ function simpan_penjualan_baru(PDO $pdo, array $body, int $petugasId): void
         $rencanaAmbilSql = $tanggalRencanaAmbil !== ''
             ? $tanggalRencanaAmbil
             : ($statusTransaksi === 'selesai' ? $tanggalPenjualan : null);
+
+        if ($catatan === '') {
+            $tagList = [];
+            foreach ($lembuIds as $lId) {
+                $tagList[] = $lembuMap[$lId]['ear_tag'];
+            }
+            $metodeLbl = $metodePembayaran === 'transfer' ? 'Transfer Bank' : 'Tunai';
+            $namaPel   = (string) ($pelanggan['nama_pelanggan'] ?? 'Pelanggan');
+            $totalFmt  = 'Rp' . number_format($totalHarga, 0, ',', '.');
+            $tagText   = implode(', ', $tagList);
+
+            if ($skemaPembayaran === 'dp_booking') {
+                $dpFmt   = 'Rp' . number_format($totalDibayar, 0, ',', '.');
+                $sisaFmt = 'Rp' . number_format($sisaPembayaran, 0, ',', '.');
+                $catatan = "Booking DP {$dpFmt} ({$metodeLbl}) dari total {$totalFmt}, sisa {$sisaFmt} untuk {$totalEkor} ekor ({$tagText}) a.n. {$namaPel}. Rencana ambil: {$rencanaAmbilSql}.";
+            } elseif ($sudahDiambil) {
+                $catatan = "Beli langsung lunas {$totalFmt} ({$metodeLbl}) untuk {$totalEkor} ekor ({$tagText}) a.n. {$namaPel}, langsung diambil pada {$tanggalPenjualan}.";
+            } else {
+                $catatan = "Lunas titip kandang {$totalFmt} ({$metodeLbl}) untuk {$totalEkor} ekor ({$tagText}) a.n. {$namaPel}. Rencana ambil: {$rencanaAmbilSql}.";
+            }
+            if (mb_strlen($catatan) > 1000) {
+                $catatan = mb_substr($catatan, 0, 997) . '...';
+            }
+        }
 
         $stmtHeader = $pdo->prepare('
             INSERT INTO penjualan (
@@ -769,13 +796,22 @@ function simpan_pembayaran_lanjutan(PDO $pdo, array $body, int $petugasId): void
                 :metode_pembayaran, :jumlah_bayar, :catatan, :petugas_id
             )
         ');
+        $metodeBayarLbl = $metodePembayaran === 'transfer' ? 'Transfer Bank' : 'Tunai';
+        $bayarFmt       = 'Rp' . number_format($bayarFloat, 0, ',', '.');
+        $sisaFmt        = 'Rp' . number_format($sisaBaru, 0, ',', '.');
+        $catatanAutoBayar = $sisaBaru === 0.00
+            ? ($statusBaru === 'selesai'
+                ? "Pelunasan faktur {$pj['no_faktur']} sebesar {$bayarFmt} ({$metodeBayarLbl}), ternak langsung diambil."
+                : "Pelunasan faktur {$pj['no_faktur']} sebesar {$bayarFmt} ({$metodeBayarLbl}), menunggu pengambilan.")
+            : "Cicilan faktur {$pj['no_faktur']} sebesar {$bayarFmt} ({$metodeBayarLbl}), sisa tagihan {$sisaFmt}.";
+
         $stmtPay->execute([
             ':no_kwitansi'       => $noKwitansi,
             ':penjualan_id'      => $penjualanId,
             ':jenis_pembayaran'  => $jenisBayar,
             ':metode_pembayaran' => $metodePembayaran,
             ':jumlah_bayar'      => number_format($bayarFloat, 2, '.', ''),
-            ':catatan'           => $catatan !== '' ? $catatan : ucfirst($jenisBayar) . " faktur {$pj['no_faktur']}",
+            ':catatan'           => $catatan !== '' ? $catatan : $catatanAutoBayar,
             ':petugas_id'        => $petugasId,
         ]);
         $pembayaranId = (int) $pdo->lastInsertId();

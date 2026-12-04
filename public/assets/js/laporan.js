@@ -211,11 +211,23 @@
     }
 
     function buatKartuKpi(kartuList) {
-      kpiStrip.innerHTML = kartuList.map(function (c) {
+      var ikonSiklus = [
+        { icon: Layout.ICONS.clipboard, tone: 'is-forest' },
+        { icon: Layout.ICONS.cartIn, tone: 'is-amber' },
+        { icon: Layout.ICONS.tag, tone: 'is-sage' },
+        { icon: Layout.ICONS.wallet, tone: 'is-amber' },
+      ];
+      kpiStrip.innerHTML = kartuList.map(function (c, idx) {
+        var meta = ikonSiklus[idx % ikonSiklus.length];
         return (
           '<div class="kpi-card">' +
-            '<span class="kpi-label">' + esc(c.label) + '</span>' +
-            '<span class="kpi-value tabular-nums">' + esc(c.value) + '</span>' +
+            '<div class="kpi-card-top">' +
+              '<span class="kpi-icon-badge ' + meta.tone + '" aria-hidden="true">' + meta.icon + '</span>' +
+              '<div class="kpi-card-copy">' +
+                '<span class="kpi-label">' + esc(c.label) + '</span>' +
+                '<span class="kpi-value tabular-nums">' + esc(c.value) + '</span>' +
+              '</div>' +
+            '</div>' +
             '<span class="kpi-note">' + esc(c.note) + '</span>' +
           '</div>'
         );
@@ -280,21 +292,21 @@
       }).join('');
 
       contentArea.innerHTML =
-        '<section class="card">' +
+        '<section class="card card-readable">' +
           '<div class="summary-strip"><strong>Subtotal Nilai Aset per Status Ternak</strong></div>' +
           '<div class="table-wrap"><table class="data-table data-table-responsive">' +
             '<thead><tr><th>Status</th><th>Jumlah</th><th>Nilai Perolehan</th><th>Estimasi Nilai Pasar</th></tr></thead>' +
             '<tbody>' + statusRows + '</tbody>' +
           '</table></div>' +
         '</section>' +
-        '<section class="card">' +
+        '<section class="card card-readable">' +
           '<div class="summary-strip"><strong>Rekap Stok &amp; Peringatan Ambang Minimal per Ras</strong></div>' +
           '<div class="table-wrap"><table class="data-table data-table-responsive">' +
             '<thead><tr><th>Ras</th><th>Stok</th><th>Ambang Minimal</th><th>Harga Acuan/Kg</th><th>Nilai Perolehan</th><th>Estimasi Pasar</th></tr></thead>' +
             '<tbody>' + rasRows + '</tbody>' +
           '</table></div>' +
         '</section>' +
-        '<section class="card">' +
+        '<section class="card card-readable">' +
           '<div class="summary-strip"><strong>Daftar Individu Ternak di Kandang</strong><span>' + (data.items || []).length + ' ekor</span></div>' +
           '<div class="table-wrap"><table class="data-table data-table-responsive">' +
             '<thead><tr><th>Ear Tag</th><th>Ras</th><th>Kandang</th><th>Bobot</th><th>Nilai Perolehan</th><th>Estimasi Pasar</th><th>Peruntukan</th><th>Status</th></tr></thead>' +
@@ -347,7 +359,7 @@
       }).join('');
 
       contentArea.innerHTML =
-        '<section class="card">' +
+        '<section class="card card-readable">' +
           '<div class="summary-strip"><strong>Riwayat Pembelian Ternak</strong><span>' + (data.items || []).length + ' nota</span></div>' +
           '<div class="table-wrap"><table class="data-table data-table-responsive">' +
             '<thead><tr><th>No. Nota</th><th>Tanggal</th><th>Pemasok</th><th>Ekor</th><th>Metode</th><th>Total Harga</th><th>Petugas</th></tr></thead>' +
@@ -397,7 +409,7 @@
       }).join('');
 
       contentArea.innerHTML =
-        '<section class="card">' +
+        '<section class="card card-readable">' +
           '<div class="summary-strip"><strong>Riwayat Penjualan &amp; Booking</strong><span>' + (data.items || []).length + ' transaksi</span></div>' +
           '<div class="table-wrap"><table class="data-table data-table-responsive">' +
             '<thead><tr><th>No. Faktur</th><th>Tanggal</th><th>Pelanggan</th><th>Ekor</th><th>Total Harga</th><th>Dibayar / Sisa</th><th>Status</th></tr></thead>' +
@@ -459,14 +471,14 @@
       }).join('');
 
       contentArea.innerHTML =
-        '<section class="card">' +
+        '<section class="card card-readable">' +
           '<div class="summary-strip"><strong>Ringkasan Pengeluaran per Kategori (Aktif)</strong></div>' +
           '<div class="table-wrap"><table class="data-table data-table-responsive">' +
             '<thead><tr><th>Kode</th><th>Kategori</th><th>Jumlah</th><th>Total Nominal</th></tr></thead>' +
             '<tbody>' + (katRows || '<tr><td class="table-state-cell" colspan="4">Belum ada pengeluaran aktif pada periode ini.</td></tr>') + '</tbody>' +
           '</table></div>' +
         '</section>' +
-        '<section class="card">' +
+        '<section class="card card-readable">' +
           '<div class="summary-strip"><strong>Rincian Transaksi Pengeluaran</strong><span>' + (data.items || []).length + ' catatan</span></div>' +
           '<div class="table-wrap"><table class="data-table data-table-responsive">' +
             '<thead><tr><th>No. Bukti</th><th>Tanggal</th><th>Kategori</th><th>Uraian</th><th>Metode</th><th>Nominal</th><th>Status</th></tr></thead>' +
@@ -513,7 +525,7 @@
       }).join('');
 
       contentArea.innerHTML =
-        '<section class="card">' +
+        '<section class="card card-readable">' +
           '<div class="summary-strip"><strong>Ringkasan Arus Kas &amp; Margin Laba (' + esc(p.tanggal_mulai) + ' s/d ' + esc(p.tanggal_selesai) + ')</strong></div>' +
           '<div class="table-wrap"><table class="data-table data-table-responsive">' +
             '<thead><tr><th>Komponen Keuangan</th><th>Keterangan</th><th>Nilai</th></tr></thead>' +
@@ -529,7 +541,7 @@
             '</tbody>' +
           '</table></div>' +
         '</section>' +
-        '<section class="card">' +
+        '<section class="card card-readable">' +
           '<div class="summary-strip"><strong>Rincian Biaya Operasional Periode per Kategori</strong></div>' +
           '<div class="table-wrap"><table class="data-table data-table-responsive">' +
             '<thead><tr><th>Kategori</th><th>Jumlah</th><th>Total</th></tr></thead>' +

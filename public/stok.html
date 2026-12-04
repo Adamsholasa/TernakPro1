@@ -15,23 +15,43 @@
     <div id="page-content">
       <section class="kpi-strip" aria-label="Ringkasan stok di kandang">
         <div class="kpi-card">
-          <span class="kpi-label">Total di Kandang</span>
-          <span class="kpi-value" id="kpi-total-kandang">-</span>
+          <div class="kpi-card-top">
+            <span class="kpi-icon-badge is-forest" id="stok-kpi-icon-1" aria-hidden="true"></span>
+            <div class="kpi-card-copy">
+              <span class="kpi-label">Total di Kandang</span>
+              <span class="kpi-value" id="kpi-total-kandang">-</span>
+            </div>
+          </div>
           <span class="kpi-note" id="kpi-rincian-status">Memuat ringkasan...</span>
         </div>
         <div class="kpi-card">
-          <span class="kpi-label">Tersedia Siap Jual</span>
-          <span class="kpi-value" id="kpi-tersedia">-</span>
+          <div class="kpi-card-top">
+            <span class="kpi-icon-badge is-sage" id="stok-kpi-icon-2" aria-hidden="true"></span>
+            <div class="kpi-card-copy">
+              <span class="kpi-label">Tersedia Siap Jual</span>
+              <span class="kpi-value" id="kpi-tersedia">-</span>
+            </div>
+          </div>
           <span class="kpi-note" id="kpi-tersedia-note">Siap dijual atau dibooking</span>
         </div>
         <div class="kpi-card">
-          <span class="kpi-label">Nilai Perolehan (Kandang)</span>
-          <span class="kpi-value" id="kpi-nilai-perolehan">-</span>
+          <div class="kpi-card-top">
+            <span class="kpi-icon-badge is-amber" id="stok-kpi-icon-3" aria-hidden="true"></span>
+            <div class="kpi-card-copy">
+              <span class="kpi-label">Nilai Perolehan (Kandang)</span>
+              <span class="kpi-value" id="kpi-nilai-perolehan">-</span>
+            </div>
+          </div>
           <span class="kpi-note">Total harga beli ternak aktif</span>
         </div>
         <div class="kpi-card">
-          <span class="kpi-label">Estimasi Nilai Pasar</span>
-          <span class="kpi-value" id="kpi-nilai-pasar">-</span>
+          <div class="kpi-card-top">
+            <span class="kpi-icon-badge is-forest" id="stok-kpi-icon-4" aria-hidden="true"></span>
+            <div class="kpi-card-copy">
+              <span class="kpi-label">Estimasi Nilai Pasar</span>
+              <span class="kpi-value" id="kpi-nilai-pasar">-</span>
+            </div>
+          </div>
           <span class="kpi-note">Bobot terkini &times; acuan/kg ras</span>
         </div>
       </section>
@@ -83,7 +103,7 @@
         </button>
       </div>
 
-      <section class="card" aria-labelledby="stok-table-heading">
+      <section class="card card-readable" aria-labelledby="stok-table-heading">
         <div class="summary-strip">
           <div style="display:flex; align-items:center; gap:var(--space-3); flex-wrap:wrap;">
             <strong id="stok-table-heading">Katalog Ternak per Ekor</strong>

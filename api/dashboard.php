@@ -94,7 +94,10 @@ $stmtKas->execute([':m1' => $tglMulai, ':s1' => $tglSelesai]);
 $kasRow = $stmtKas->fetch() ?: [];
 
 $piutangRow = $pdo->query("
-    SELECT COALESCE(SUM(sisa_pembayaran), 0) AS piutang
+    SELECT
+        SUM(CASE WHEN status_transaksi = 'booking' THEN 1 ELSE 0 END) AS jml_booking_aktif,
+        SUM(CASE WHEN status_transaksi = 'lunas_menunggu_ambil' THEN 1 ELSE 0 END) AS jml_siap_ambil,
+        COALESCE(SUM(sisa_pembayaran), 0) AS piutang
     FROM penjualan
     WHERE status_transaksi IN ('booking', 'lunas_menunggu_ambil')
 ")->fetch() ?: [];
@@ -238,7 +241,8 @@ $trxTerbaru = $pdo->query("
             c.nama_pelanggan AS keterangan,
             pj.total_ekor AS jumlah_ekor,
             pj.total_harga AS nilai,
-            pj.status_transaksi AS status_kode
+            pj.status_transaksi AS status_kode,
+            pj.catatan AS catatan
         FROM penjualan pj
         JOIN pelanggan c ON c.id = pj.pelanggan_id
     )
@@ -252,7 +256,8 @@ $trxTerbaru = $pdo->query("
             pm.nama_pemasok AS keterangan,
             pb.total_ekor AS jumlah_ekor,
             pb.total_harga AS nilai,
-            'selesai' AS status_kode
+            'selesai' AS status_kode,
+            pb.catatan AS catatan
         FROM pembelian pb
         JOIN pemasok pm ON pm.id = pb.pemasok_id
     )
@@ -266,7 +271,8 @@ $trxTerbaru = $pdo->query("
             pg.uraian AS keterangan,
             0 AS jumlah_ekor,
             pg.nominal AS nilai,
-            pg.status AS status_kode
+            pg.status AS status_kode,
+            pg.catatan AS catatan
         FROM pengeluaran pg
     )
     ORDER BY tanggal DESC, waktu_buat DESC
@@ -365,6 +371,8 @@ json_success('Data dashboard berhasil dimuat.', [
         'penjualan_omzet_selesai' => (float) ($pjRow['omzet_selesai'] ?? 0),
         'uang_masuk'              => (float) ($kasRow['uang_masuk'] ?? 0),
         'piutang_booking'         => (float) ($piutangRow['piutang'] ?? 0),
+        'jml_booking_aktif'       => (int) ($piutangRow['jml_booking_aktif'] ?? 0),
+        'jml_siap_ambil'          => (int) ($piutangRow['jml_siap_ambil'] ?? 0),
         'pengeluaran_nilai'       => (float) ($pgRow['total_pengeluaran'] ?? 0),
     ],
     'tren_6_bulan'      => array_values($trenMap),

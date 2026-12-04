@@ -15,23 +15,43 @@
     <div id="page-content">
       <section class="kpi-strip" aria-label="Ringkasan pengeluaran operasional">
         <div class="kpi-card">
-          <span class="kpi-label">Total Pengeluaran Aktif</span>
-          <span class="kpi-value" id="pg-kpi-aktif">-</span>
+          <div class="kpi-card-top">
+            <span class="kpi-icon-badge is-amber" id="pg-kpi-icon-1" aria-hidden="true"></span>
+            <div class="kpi-card-copy">
+              <span class="kpi-label">Total Pengeluaran Aktif</span>
+              <span class="kpi-value" id="pg-kpi-aktif">-</span>
+            </div>
+          </div>
           <span class="kpi-note">Akumulasi biaya operasional sah</span>
         </div>
         <div class="kpi-card">
-          <span class="kpi-label">Pengeluaran Bulan Ini</span>
-          <span class="kpi-value" id="pg-kpi-bulan">-</span>
+          <div class="kpi-card-top">
+            <span class="kpi-icon-badge is-forest" id="pg-kpi-icon-2" aria-hidden="true"></span>
+            <div class="kpi-card-copy">
+              <span class="kpi-label">Pengeluaran Bulan Ini</span>
+              <span class="kpi-value" id="pg-kpi-bulan">-</span>
+            </div>
+          </div>
           <span class="kpi-note">Berjalan sejak awal bulan</span>
         </div>
         <div class="kpi-card">
-          <span class="kpi-label">Transaksi Aktif</span>
-          <span class="kpi-value" id="pg-kpi-jml-aktif">-</span>
+          <div class="kpi-card-top">
+            <span class="kpi-icon-badge is-sage" id="pg-kpi-icon-3" aria-hidden="true"></span>
+            <div class="kpi-card-copy">
+              <span class="kpi-label">Transaksi Aktif</span>
+              <span class="kpi-value" id="pg-kpi-jml-aktif">-</span>
+            </div>
+          </div>
           <span class="kpi-note">Tercatat pada buku kas operasional</span>
         </div>
         <div class="kpi-card">
-          <span class="kpi-label">Dibatalkan (Audit)</span>
-          <span class="kpi-value" id="pg-kpi-batal">-</span>
+          <div class="kpi-card-top">
+            <span class="kpi-icon-badge is-amber" id="pg-kpi-icon-4" aria-hidden="true"></span>
+            <div class="kpi-card-copy">
+              <span class="kpi-label">Dibatalkan (Audit)</span>
+              <span class="kpi-value" id="pg-kpi-batal">-</span>
+            </div>
+          </div>
           <span class="kpi-note">Riwayat pembatalan tetap tersimpan</span>
         </div>
       </section>
@@ -74,7 +94,7 @@
         </button>
       </div>
 
-      <section class="card" aria-labelledby="pg-table-heading">
+      <section class="card card-readable" aria-labelledby="pg-table-heading">
         <div class="summary-strip">
           <strong id="pg-table-heading">Catatan Biaya Operasional Peternakan</strong>
           <span id="pg-summary-info">Memuat data...</span>
